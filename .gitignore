@@ -21,14 +21,7 @@ htmlcov/
 db.sqlite3
 *.sqlite3
 
-# Virtual environments and packaging outputs
-venv/
-.venv/
-env/
-ENV/
-myenv/
-**/myenv/
-venv_pyinstaller/
+# Packaging outputs
 build/
 dist/
 *.egg-info/
@@ -54,26 +47,9 @@ temp/
 *.tar
 *.tar.gz
 
-# Office files that are too large or unsuitable for public Git history.
-# Keep them in the local整理版 directory, but do not commit them by default.
-*.doc
-*.docx
-*.ppt
-*.pptx
-*.xls
-*.xlsx
-*.pdf
-*.PDF
-
-# Local/private project material not intended for the public repository
-演示材料/
-归档资料/历史备份/
-归档资料/实验源码/
-
 # Nested repository metadata copied from the original folder.
 **/.git/
 
 # Copied nested repositories / external dependency checkouts.
 # Keep local copies for traceability, but do not publish them from this repo.
-归档资料/实验源码/source-address-validation-experiments/
 归档资料/外部源码/开源源码/P4/
