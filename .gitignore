@@ -39,6 +39,7 @@ logs/
 tmp/
 temp/
 .ql_out/
+本地资料/
 
 # Large binary deliverables and local archives
 *.mp4
@@ -61,23 +62,18 @@ temp/
 *.pptx
 *.xls
 *.xlsx
+*.pdf
+*.PDF
 
 # Local/private project material not intended for the public repository
-报销文档/
-演示视频/
-演示视频-0528/
-演示视频-0528-压缩版/
-（备份）源地址验证/
-
-# Large PDFs kept locally, excluded from Git history.
-课题二验收材料/8. 成果原件附录/成果汇总原件附录.pdf
-课题二验收材料/5. 第三方测试报告/10-3 测试记录-课题二.pdf
-文档/汇交计划/课题二打印材料/10-3 测试记录-课题二.pdf
+演示材料/
+归档资料/历史备份/
+归档资料/实验源码/
 
 # Nested repository metadata copied from the original folder.
 **/.git/
 
 # Copied nested repositories / external dependency checkouts.
 # Keep local copies for traceability, but do not publish them from this repo.
-source-address-validation-experiments/
-开源源码/P4/
+归档资料/实验源码/source-address-validation-experiments/
+归档资料/外部源码/开源源码/P4/
