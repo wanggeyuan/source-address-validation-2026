@@ -1,0 +1,350 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<TITLE>实时更新数据的jQuery图表插件DEMO演示</TITLE>
+
+<script type="text/javascript" src="http://apps.bdimg.com/libs/jquery/2.1.4/jquery.min.js"></script>
+<script type="text/javascript" src="http://code.highcharts.com/highcharts.js"></script>
+
+<script type="text/javascript">
+
+function createLiveChart() {
+    Highcharts.chart('container1', {
+        chart: {
+            type: 'areaspline',
+            events: {
+                load: function() {
+                    var series = this.series[0];
+                    setInterval(function() {
+                        var x = (new Date()).getTime(), // current time
+                            y = Math.random() * 10 + 50;
+                        series.addPoint([x, y], true, true);
+                    }, 2000);
+                }
+            }
+        },
+        title: {
+            text: '验证峰值吞吐量'
+        },
+        xAxis: {
+            type: 'datetime',
+            tickPixelInterval: 150
+        },
+        yAxis: {
+            title: {
+                text: 'Value'
+            },
+            min: 0,
+            max: 100
+        },
+        series: [{
+            name: '吞吐量',
+            data: (function() {
+                var data = [],
+                    time = (new Date()).getTime(),
+                    i;
+
+                for (i = -19; i <= 0; i += 1) {
+                    data.push({
+                        x: time + i * 1000,
+                        y: Math.random() * 10 + 50
+                    });
+                }
+                return data;
+            }())
+        }]
+    });
+}
+
+function createColumnChart() {
+    Highcharts.chart('container2', {
+        chart: {
+            type: 'column'
+        },
+        title: {
+            text: '验证路径更新频率'
+        },
+        xAxis: {
+            categories: [
+                'Seattle HQ',
+                'San Francisco',
+                'Tokyo'
+            ]
+        },
+        yAxis: [{
+            min: 0,
+            title: {
+                text: 'Employees'
+            }
+        }, {
+            title: {
+                text: 'Profit (millions)'
+            },
+            opposite: true
+        }],
+        legend: {
+            shadow: false
+        },
+        tooltip: {
+            shared: true
+        },
+        plotOptions: {
+            column: {
+                grouping: false,
+                shadow: false,
+                borderWidth: 0
+            }
+        },
+        series: [{
+            name: 'Employees',
+            color: 'rgba(165,170,217,1)',
+            data: [150, 73, 20],
+            pointPadding: 0.3,
+            pointPlacement: -0.2
+        }, {
+            name: 'Employees Optimized',
+            color: 'rgba(126,86,134,.9)',
+            data: [140, 90, 40],
+            pointPadding: 0.4,
+            pointPlacement: -0.2
+        }, {
+            name: 'Profit',
+            color: 'rgba(248,161,63,1)',
+            data: [183.6, 178.8, 198.5],
+            tooltip: {
+                valuePrefix: '$',
+                valueSuffix: ' M'
+            },
+            pointPadding: 0.3,
+            pointPlacement: 0.2,
+            yAxis: 1
+        }, {
+            name: 'Profit Optimized',
+            color: 'rgba(186,60,61,.9)',
+            data: [203.6, 198.8, 208.5],
+            tooltip: {
+                valuePrefix: '$',
+                valueSuffix: ' M'
+            },
+            pointPadding: 0.4,
+            pointPlacement: 0.2,
+            yAxis: 1
+        }]
+    });
+}
+
+(function (H) {
+    H.seriesTypes.pie.prototype.animate = function (init) {
+        const series = this,
+            chart = series.chart,
+            points = series.points,
+            { animation } = series.options,
+            { startAngleRad } = series;
+
+        function fanAnimate(point, startAngleRad) {
+            const graphic = point.graphic,
+                args = point.shapeArgs;
+
+            if (graphic && args) {
+                graphic
+                    .attr({
+                        start: startAngleRad,
+                        end: startAngleRad,
+                        opacity: 1
+                    })
+                    .animate({
+                        start: args.start,
+                        end: args.end
+                    }, {
+                        duration: animation.duration / points.length
+                    }, function () {
+                        if (points[point.index + 1]) {
+                            fanAnimate(points[point.index + 1], args.end);
+                        }
+                        if (point.index === series.points.length - 1) {
+                            series.dataLabelsGroup.animate({
+                                opacity: 1
+                            },
+                            void 0,
+                            function () {
+                                points.forEach(point => {
+                                    point.opacity = 1;
+                                });
+                                series.update({
+                                    enableMouseTracking: true
+                                }, false);
+                                chart.update({
+                                    plotOptions: {
+                                        pie: {
+                                            innerSize: '40%',
+                                            borderRadius: 8
+                                        }
+                                    }
+                                });
+                            });
+                        }
+                    });
+            }
+        }
+
+        if (init) {
+            points.forEach(point => {
+                point.opacity = 0;
+            });
+        } else {
+            fanAnimate(points[0], startAngleRad);
+        }
+    };
+}(Highcharts));
+
+$(function () {
+    $(document).ready(function() {
+        Highcharts.setOptions({
+            global: {
+                useUTC: false
+            }
+        });
+
+        // Create charts
+        createLiveChart();
+        createColumnChart();
+
+        // Pie Chart
+        Highcharts.chart('container3', {
+            chart: {
+                type: 'pie'
+            },
+            title: {
+                text: '验证路径数量分类',
+                align: 'center'
+            },
+            tooltip: {
+                pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
+            },
+            accessibility: {
+                point: {
+                    valueSuffix: '%'
+                }
+            },
+            plotOptions: {
+                pie: {
+                    allowPointSelect: true,
+                    borderWidth: 2,
+                    cursor: 'pointer',
+                    dataLabels: {
+                        enabled: true,
+                        format: '<b>{point.name}</b><br>{point.percentage}%',
+                        distance: 20
+                    }
+                }
+            },
+            series: [{
+                enableMouseTracking: false,
+                animation: {
+                    duration: 2000
+                },
+                colorByPoint: true,
+                data: [{
+                    name: 'Customer Support',
+                    y: 21.3
+                }, {
+                    name: 'Development',
+                    y: 18.7
+                }, {
+                    name: 'Sales',
+                    y: 20.2
+                }, {
+                    name: 'Marketing',
+                    y: 14.2
+                }, {
+                    name: 'Other',
+                    y: 25.6
+                }]
+            }]
+        });
+
+        // Spline Chart
+        Highcharts.chart('container4', {
+            chart: {
+                type: 'spline',
+                animation: Highcharts.svg,
+                marginRight: 10,
+                events: {
+                    load: function() {
+                        var series = this.series[0];
+                        setInterval(function() {
+                            var x = (new Date()).getTime(),
+                                y = Math.random() * 10 + 50;
+                            series.addPoint([x, y], true, true);
+                        }, 2000);
+                    }
+                }
+            },
+            title: {
+                text: '控制器CPU利用率'
+            },
+            xAxis: {
+                type: 'datetime',
+                tickPixelInterval: 10
+            },
+            yAxis: {
+                title: {
+                    text: ''
+                },
+                min: 0,
+                max: 100,
+                labels: {
+                    formatter: function() {
+                        return this.value + "%";
+                    }
+                },
+                plotLines: [{
+                    value: 0,
+                    width: 1,
+                    color: '#808080'
+                }]
+            },
+            tooltip: {
+                formatter: function() {
+                    return Highcharts.dateFormat('%Y-%m-%d %H:%M:%S', this.x) + '<br/>' +
+                        (Highcharts.numberFormat(this.y, 2) + '%');
+                }
+            },
+            legend: {
+                enabled: false
+            },
+            exporting: {
+                enabled: false
+            },
+            series: [{
+                name: 'data',
+                data: (function() {
+                    var data = [],
+                        time = (new Date()).getTime(),
+                        i;
+                    for (i = -9; i <= 0; i++) {
+                        data.push({
+                            x: time + i * 2000,
+                            y: Math.random() * 10 + 50
+                        });
+                    }
+                    return data;
+                })()
+            }]
+        });
+    });
+});
+</script>
+
+</head>
+
+<body>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between;">
+        <div id="container4" style="width: 48%; height: 400px;"></div>
+        <div id="container1" style="width: 48%; height: 400px;"></div>
+        <div id="container2" style="width: 48%; height: 400px; margin-top: 20px;"></div>
+        <div id="container3" style="width: 48%; height: 400px; margin-top: 20px;"></div>
+    </div>
+</body>
+</html>

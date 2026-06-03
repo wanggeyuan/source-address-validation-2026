@@ -1,0 +1,56 @@
+# macOS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Logs and temporary outputs
+*.log
+*.out
+*.pcap
+*.tmp
+
+# Build artifacts
+build/
+dist/
+logs/
+
+# Graphviz render outputs
+GV/
+*.gv
+*.gv.pdf
+*.gv.png
+*.gv.svg
+
+# P4 toolchain build noise
+P4/.idea/
+P4/**/build/
+P4/**/logs/
+P4/**/objs/
+P4/**/bins/
+P4/**/libs/
+P4/**/autom4te.cache/
+P4/**/mininet.egg-info/
+
+# Large third-party snapshots not recommended for public Git repository
+P4/PI/
+P4/behavioral-model/
+P4/grpc/
+P4/mininet/
+P4/p4c/
+P4/protobuf/
+
+# Embedded repositories
+P4/myp4/.git/
+

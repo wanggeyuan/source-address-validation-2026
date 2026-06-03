@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/plugins/images/favicon.png">
+    <title>课题二:基于验证表的域间源地址验证子系统管理中心</title>
+    <!-- Bootstrap Core CSS -->
+    <link href="/static/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Menu CSS -->
+    <link href="/static/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.css" rel="stylesheet">
+    <!-- animation CSS -->
+    <link href="/static/css/animate.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="/static/css/style.css" rel="stylesheet">
+    <!-- color CSS -->
+    <link href="/static/css/colors/default.css" id="theme" rel="stylesheet">
+    <!-- Highcharts CSS -->
+    <script src="http://code.highcharts.com/highcharts.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+        .dashboard-header {
+            background: rgba(30, 60, 114, 0.9);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .dashboard-title {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .dashboard-time {
+            font-size: 18px;
+        }
+        .stats-cards {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.9);
+            border-radius: 8px;
+            padding: 20px;
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        .dashboard-content {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            height: calc(100vh - 200px);
+        }
+        .left-panel {
+            width: 25%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .center-panel {
+            width: 50%;
+            background: rgba(255,255,255,0.95);
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .right-panel {
+            width: 25%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .chart-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .chart-container h4 {
+            margin: 0 0 15px 0;
+            color: #1e3c72;
+            font-size: 16px;
+            text-align: center;
+        }
+        .table-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .table-container h4 {
+            margin: 0 0 15px 0;
+            color: #1e3c72;
+            font-size: 16px;
+            text-align: center;
+        }
+        .small-table {
+            font-size: 12px;
+        }
+        .small-table th, .small-table td {
+            padding: 5px 8px;
+        }
+        .topo-header {
+            background: #f8f9fa;
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .topo-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        .topo-iframe {
+            width: 100%;
+            height: calc(100% - 70px);
+            border: none;
+        }
+        .btn-topo {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-topo:hover {
+            background: #218838;
+        }
+        .settings-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(30, 60, 114, 0.8);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+<!-- ============================================================== -->
+<!-- Preloader -->
+<!-- ============================================================== -->
+<div class="preloader">
+    <svg class="circular" viewBox="25 25 50 50">
+        <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" />
+    </svg>
+</div>
+
+<!-- Dashboard Layout -->
+<div class="dashboard-wrapper">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="dashboard-title">课题二:基于验证表的域间源地址验证子系统管理中心</div>
+        <div class="dashboard-time" id="current-time">2024年1月1日 00:00:00</div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-cards">
+        <div class="stat-card">
+            <div class="stat-label">设备总数</div>
+            <div class="stat-value" id="stat-devices">5</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">RIB表项数</div>
+            <div class="stat-value" id="stat-rib-entries">10</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">验证表项数</div>
+            <div class="stat-value" id="stat-verify-entries">120</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">FIB表项数</div>
+            <div class="stat-value" id="stat-fib-entries">130</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">活跃端口数</div>
+            <div class="stat-value" id="stat-active-ports">360</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">验证失败数</div>
+            <div class="stat-value" id="stat-verify-failures">19</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="dashboard-content">
+        <!-- Left Panel -->
+        <div class="left-panel">
+            <div class="chart-container">
+                <h4>设备吞吐量趋势</h4>
+                <div id="throughput-chart" style="height: 200px;"></div>
+            </div>
+            <div class="chart-container">
+                <h4>验证表使用率</h4>
+                <div id="table-usage-chart" style="height: 200px;"></div>
+            </div>
+        </div>
+
+        <!-- Center Panel - Topology -->
+        <div class="center-panel">
+            <div class="topo-header">
+                <div class="topo-title">网络拓扑图</div>
+                <div>
+                    <button class="btn-topo" onclick="refreshTopo()">刷新拓扑</button>
+                    <a href="/route_table/" class="btn-topo" style="margin-left: 10px; text-decoration: none;">路由表</a>
+                </div>
+            </div>
+            <iframe class="topo-iframe" src="/static/html/topo2.html" id="topo-frame"></iframe>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <div class="table-container">
+                <h4>设备状态监控</h4>
+                <table class="table table-striped small-table">
+                    <thead>
+                        <tr>
+                            <th>设备名</th>
+                            <th>类型</th>
+                            <th>吞吐量</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody id="device-status">
+                        <tr><td>S1</td><td>路由器</td><td>85Mbps</td><td>正常</td></tr>
+                        <tr><td>S2</td><td>路由器</td><td>92Mbps</td><td>正常</td></tr>
+                        <tr><td>Controller</td><td>控制器</td><td>156Mbps</td><td>正常</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="table-container">
+                <h4>验证事件日志</h4>
+                <table class="table table-striped small-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>源IP</th>
+                            <th>结果</th>
+                            <th>设备</th>
+                        </tr>
+                    </thead>
+                    <tbody id="verify-log">
+                        <tr><td>14:32</td><td>fd00:5::2</td><td>通过</td><td>S1</td></tr>
+                        <tr><td>14:31</td><td>fd00:6::2</td><td>失败</td><td>S2</td></tr>
+                        <tr><td>14:30</td><td>fd00:10::2</td><td>通过</td><td>S4</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Button -->
+    <button class="settings-btn right-side-toggle">
+        <i class="ti-settings"></i>
+    </button>
+
+    <!-- Hidden Elements for Compatibility -->
+    <div id="LeftSlidebar" style="display: none;"></div>
+    <div id="TopNavigation" style="display: none;"></div>
+
+    <!-- ============================================================== -->
+    <!-- Right sidebar -->
+    <!-- ============================================================== -->
+    <div class="right-sidebar">
+        <div class="slimscrollright">
+            <div class="rpanel-title">更换主题和颜色<span><i class="ti-close right-side-toggle"></i></span> </div>
+            <div class="r-panel-body">
+                <ul id="themecolors" class="m-t-20">
+                    <li><b>浅色</b></li>
+                    <li><a href="javascript:void(0)" data-theme="default" class="default-theme">1</a></li>
+                    <li><a href="javascript:void(0)" data-theme="green" class="green-theme">2</a></li>
+                    <li><a href="javascript:void(0)" data-theme="gray" class="yellow-theme">3</a></li>
+                    <li><a href="javascript:void(0)" data-theme="blue" class="blue-theme">4</a></li>
+                    <li><a href="javascript:void(0)" data-theme="purple" class="purple-theme">5</a></li>
+                    <li><a href="javascript:void(0)" data-theme="megna" class="megna-theme">6</a></li>
+                    <li><b>深色</b></li>
+                    <br/>
+                    <li><a href="javascript:void(0)" data-theme="default-dark" class="default-dark-theme">7</a></li>
+                    <li><a href="javascript:void(0)" data-theme="green-dark" class="green-dark-theme">8</a></li>
+                    <li><a href="javascript:void(0)" data-theme="gray-dark" class="yellow-dark-theme">9</a></li>
+                    <li><a href="javascript:void(0)" data-theme="blue-dark" class="blue-dark-theme">10</a></li>
+                    <li><a href="javascript:void(0)" data-theme="purple-dark" class="purple-dark-theme">11</a></li>
+                    <li><a href="javascript:void(0)" data-theme="megna-dark" class="megna-dark-theme working">12</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- ============================================================== -->
+    <!-- End Right sidebar -->
+    <!-- ============================================================== -->
+</div>
+<!-- jQuery -->
+<script src="/static/plugins/bower_components/jquery/dist/jquery.min.js"></script>
+
+<script type="text/javascript">
+// 更新时间显示
+function updateTime() {
+    const now = new Date();
+    const timeStr = now.getFullYear() + '年' + 
+                   (now.getMonth() + 1).toString().padStart(2, '0') + '月' + 
+                   now.getDate().toString().padStart(2, '0') + '日 ' +
+                   now.getHours().toString().padStart(2, '0') + ':' +
+                   now.getMinutes().toString().padStart(2, '0') + ':' +
+                   now.getSeconds().toString().padStart(2, '0');
+    document.getElementById('current-time').textContent = timeStr;
+}
+
+// 刷新拓扑图
+function refreshTopo() {
+    const iframe = document.getElementById('topo-frame');
+    iframe.src = iframe.src;
+}
+
+// 创建设备吞吐量趋势图表
+function createThroughputChart() {
+    Highcharts.chart('throughput-chart', {
+        chart: {
+            type: 'spline',
+            backgroundColor: 'transparent',
+            margin: [10, 10, 30, 40]
+        },
+        title: { text: null },
+        legend: { enabled: false },
+        xAxis: {
+            categories: ['Week1', 'Week2', 'Week3', 'Week4', 'Week5', 'Week6', 'Week7', 'Week8'],
+            labels: { style: { fontSize: '10px' } }
+        },
+        yAxis: {
+            title: { text: 'Mbps' },
+            labels: { style: { fontSize: '10px' } }
+        },
+        series: [{
+            name: '设备吞吐量',
+            data: [43, 25, 35, 45, 24, 44, 18, 28],
+            color: '#1e3c72'
+        }],
+        plotOptions: {
+            spline: {
+                marker: { radius: 3 }
+            }
+        }
+    });
+}
+
+// 创建验证表使用率图表
+function createTableUsageChart() {
+    Highcharts.chart('table-usage-chart', {
+        chart: {
+            type: 'spline',
+            backgroundColor: 'transparent',
+            margin: [10, 10, 30, 40]
+        },
+        title: { text: null },
+        legend: { enabled: false },
+        xAxis: {
+            categories: ['Week1', 'Week2', 'Week3', 'Week4', 'Week5', 'Week6', 'Week7', 'Week8'],
+            labels: { style: { fontSize: '10px' } }
+        },
+        yAxis: {
+            title: { text: '%' },
+            labels: { style: { fontSize: '10px' } }
+        },
+        series: [{
+            name: '表使用率',
+            data: [43, 35, 45, 24, 44, 18, 28, 35],
+            color: '#28a745'
+        }],
+        plotOptions: {
+            spline: {
+                marker: { radius: 3 }
+            }
+        }
+    });
+}
+
+// 更新统计数据
+function updateStats() {
+    // 模拟数据库中的真实数据更新
+    document.getElementById('stat-devices').textContent = Math.floor(Math.random() * 3) + 5; // deviceModel 总数
+    document.getElementById('stat-rib-entries').textContent = Math.floor(Math.random() * 10) + 10; // RIB_Model 条目数
+    document.getElementById('stat-verify-entries').textContent = Math.floor(Math.random() * 30) + 120; // verifyTable_Model 条目数
+    document.getElementById('stat-fib-entries').textContent = Math.floor(Math.random() * 20) + 130; // FIB_Model 条目数
+    document.getElementById('stat-active-ports').textContent = Math.floor(Math.random() * 50) + 360; // portInfoModel 活跃端口数
+    document.getElementById('stat-verify-failures').textContent = Math.floor(Math.random() * 5) + 19; // 验证失败计数
+}
+
+// 添加设备状态信息行
+function addDeviceStatus(deviceName, deviceType, throughput, status) {
+    const tbody = document.getElementById('device-status');
+    const row = tbody.insertRow(0);
+    row.innerHTML = `<td>${deviceName}</td><td>${deviceType}</td><td>${throughput}</td><td>${status}</td>`;
+    
+    // 保持最多5行
+    while (tbody.rows.length > 5) {
+        tbody.deleteRow(tbody.rows.length - 1);
+    }
+}
+
+// 添加验证事件日志行
+function addVerifyLog(time, sourceIP, result, device) {
+    const tbody = document.getElementById('verify-log');
+    const row = tbody.insertRow(0);
+    row.innerHTML = `<td>${time}</td><td>${sourceIP}</td><td>${result}</td><td>${device}</td>`;
+    
+    // 保持最多5行
+    while (tbody.rows.length > 5) {
+        tbody.deleteRow(tbody.rows.length - 1);
+    }
+}
+
+$(document).ready(function () {
+    // 初始化时间显示
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 创建图表
+    setTimeout(function() {
+        createThroughputChart();
+        createTableUsageChart();
+    }, 500);
+
+    // 定时更新数据
+    setInterval(updateStats, 10000); // 每10秒更新一次统计数据
+
+    // 模拟设备状态更新
+    setInterval(function() {
+        const now = new Date();
+        const timeStr = now.getHours().toString().padStart(2, '0') + ':' +
+                       now.getMinutes().toString().padStart(2, '0');
+        
+        const devices = ['S1', 'S2', 'S3', 'S4', 'S5', 'Controller'];
+        const types = ['路由器', '控制器'];
+        const statuses = ['正常', '繁忙', '空闲'];
+        
+        const randomDevice = devices[Math.floor(Math.random() * devices.length)];
+        const randomType = randomDevice === 'Controller' ? '控制器' : '路由器';
+        const randomThroughput = Math.floor(Math.random() * 100) + 50 + 'Mbps';
+        const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+        
+        addDeviceStatus(randomDevice, randomType, randomThroughput, randomStatus);
+    }, 12000); // 每12秒添加一条设备状态
+
+    // 模拟验证事件日志更新
+    setInterval(function() {
+        const now = new Date();
+        const timeStr = now.getHours().toString().padStart(2, '0') + ':' +
+                       now.getMinutes().toString().padStart(2, '0');
+        
+        const sourceIPs = ['fd00:5::2', 'fd00:6::2', 'fd00:10::2', 'fd00:12::2'];
+        const results = ['通过', '失败', '超时'];
+        const devices = ['S1', 'S2', 'S3', 'S4', 'S5'];
+        
+        const randomIP = sourceIPs[Math.floor(Math.random() * sourceIPs.length)];
+        const randomResult = results[Math.floor(Math.random() * results.length)];
+        const randomDevice = devices[Math.floor(Math.random() * devices.length)];
+        
+        addVerifyLog(timeStr, randomIP, randomResult, randomDevice);
+    }, 8000); // 每8秒添加一条验证日志
+
+    // 主题切换功能
+    $(".right-side-toggle").click(function() {
+        $(".right-sidebar").slideToggle();
+    });
+
+    // 主题颜色切换
+    $("#themecolors a").click(function() {
+        var theme = $(this).attr("data-theme");
+        $("#theme").attr("href", "/static/css/colors/" + theme + ".css");
+    });
+});
+
+// 页面加载完成后隐藏预加载器
+$(window).on('load', function() {
+    $('.preloader').fadeOut();
+});
+</script>
+
+<!-- Bootstrap Core JavaScript -->
+<script src="/static/bootstrap/dist/js/bootstrap.min.js"></script>
+<!--slimscroll JavaScript -->
+<script src="/static/js/jquery.slimscroll.js"></script>
+<!--Wave Effects -->
+<script src="/static/js/waves.js"></script>
+<!--Style Switcher -->
+<script src="/static/plugins/bower_components/styleswitcher/jQuery.style.switcher.js"></script>
+</body>
+
+</html>

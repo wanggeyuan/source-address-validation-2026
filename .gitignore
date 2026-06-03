@@ -1,0 +1,83 @@
+# macOS / editor
+.DS_Store
+._*
+*.swp
+*.swo
+~$*
+.idea/
+**/.idea/
+.claude/settings.local.json
+
+# Python / Django local artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+db.sqlite3
+*.sqlite3
+
+# Virtual environments and packaging outputs
+venv/
+.venv/
+env/
+ENV/
+myenv/
+**/myenv/
+venv_pyinstaller/
+build/
+dist/
+*.egg-info/
+
+# Logs and temporary outputs
+*.log
+logs/
+tmp/
+temp/
+.ql_out/
+
+# Large binary deliverables and local archives
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.avi
+*.mkv
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+
+# Office files that are too large or unsuitable for public Git history.
+# Keep them in the local整理版 directory, but do not commit them by default.
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+
+# Local/private project material not intended for the public repository
+报销文档/
+演示视频/
+演示视频-0528/
+演示视频-0528-压缩版/
+（备份）源地址验证/
+
+# Large PDFs kept locally, excluded from Git history.
+课题二验收材料/8. 成果原件附录/成果汇总原件附录.pdf
+课题二验收材料/5. 第三方测试报告/10-3 测试记录-课题二.pdf
+文档/汇交计划/课题二打印材料/10-3 测试记录-课题二.pdf
+
+# Nested repository metadata copied from the original folder.
+**/.git/
+
+# Copied nested repositories / external dependency checkouts.
+# Keep local copies for traceability, but do not publish them from this repo.
+source-address-validation-experiments/
+开源源码/P4/

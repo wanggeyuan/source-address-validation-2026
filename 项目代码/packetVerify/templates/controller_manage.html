@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    {% load static %}
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static '/plugins/images/favicon.png' %}">
+    <title>源地址验证后台管理</title>
+    <!-- Bootstrap Core CSS -->
+    <link href="{% static '/bootstrap/dist/css/bootstrap.min.css' %}" rel="stylesheet">
+    <!-- Menu CSS -->
+    <link href="{% static '/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.css' %}" rel="stylesheet">
+    <!-- animation CSS -->
+    <link href="{% static '/css/animate.css' %}" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{% static '/css/style.css' %}" rel="stylesheet">
+    <!-- color CSS -->
+    <link href="{% static '/css/colors/default.css' %}" id="theme" rel="stylesheet">
+    <!--遮罩-->
+    <link href="{% static '/css/busy-load/dist/app.min.css' %}" rel="stylesheet">
+    <!--alerts CSS -->
+    <link href="{% static '/plugins/bower_components/sweetalert/sweetalert.css' %}" rel="stylesheet" type="text/css">
+
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+
+</head>
+
+<body class="fix-header">
+<div class="preloader">
+    <svg class="circular" viewBox="25 25 50 50">
+        <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" />
+    </svg>
+</div>
+<!-- ============================================================== -->
+<!-- Wrapper -->
+<!-- ============================================================== -->
+<div id="wrapper">
+    <!-- Topbar header - style you can find in pages.scss -->
+    <div id="TopNavigation"></div>
+
+    <!-- Left Sidebar - style you can find in sidebar.scss  -->
+    <div id="LeftSlidebar"></div>
+
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <!-- 添加控制器 -->
+            <div id="insertcontrollermodal" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="insertmyLargeModalLabel" aria-hidden="true" style="display: none;">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                            <h4 class="modal-title" id="insertmyLargeModalLabel"><span>新增控制器</span></h4>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label for="insert_ip_address" class="control-label">设备IP地址(示例:10.1.1.1/24)</label>
+                                <input type="text" class="form-control" id="insert_ip_address">
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_device_name" class="control-label">设备名称(20字内)</label>
+                                <input type="text" class="form-control" id="insert_controller_name" maxlength="20">
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_device_about" class="control-label">介绍(50字内)</label>
+                                <textarea class="form-control" id="insert_controller_about" maxlength="50"></textarea>
+                            </div>
+                            <button class="btn btn-success waves-effect waves-light" type="button" id="insert_controller_button">
+                                <span class="btn-label">
+                                    <i class="fa fa-check"></i>
+                                </span>提交
+                            </button>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger waves-effect text-left" data-dismiss="modal">关闭</button>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+
+            <!-- 添加路由表模态框 -->
+            <div id="insertRIBmodal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="addRoutingTableLabel" aria-hidden="true" style="display: none;">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                            <h4 class="modal-title" id="addRoutingTableLabel">添加路由表</h4>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="routingTableDeviceId">
+                            <div class="form-group">
+                                <label for="sourcePrefix" class="control-label">源前缀(格式:10.0.8.1/24)</label>
+                                <input type="text" class="form-control" id="sourcePrefix">
+                            </div>
+                            <div class="form-group">
+                                <label for="destinationPrefix" class="control-label">目的前缀(格式:10.0.4.1/24)</label>
+                                <input type="text" class="form-control" id="destinationPrefix">
+                            </div>
+                            <div class="form-group">
+                                <label for="nextHop" class="control-label">下一跳</label>
+                                <input type="text" class="form-control" id="nextHop">
+                            </div>
+                            <div class="form-group">
+                                <label for="ingressInterface" class="control-label">入接口</label>
+                                <input type="text" class="form-control" id="ingressInterface">
+                            </div>
+                            <div class="form-group">
+                                <label for="egressInterface" class="control-label">出接口</label>
+                                <input type="text" class="form-control" id="egressInterface">
+                            </div>
+                            <button class="btn btn-success waves-effect waves-light" type="button" id="insert_RIB_button">
+                                <span class="btn-label">
+                                    <i class="fa fa-check"></i>
+                                </span>提交
+                            </button>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger waves-effect text-left" data-dismiss="modal">关闭</button>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+
+            <!-- 页面上面的两个按钮 -->
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">源地址验证控制器</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12 tool-container">
+                    <button class="btn btn-success waves-effect waves-light" type="button" id="new_controller">
+                        <span class="btn-label">
+                            <i class="fa fa-plus"></i>
+                        </span>新增控制器
+                    </button>
+                    <button class="btn btn-info waves-effect waves-light" type="button" id="refresh_controller">
+                        <span class="btn-label">
+                            <i class="fa fa-refresh"></i>
+                        </span>重新加载控制器
+                    </button>
+                    <button class="right-side-toggle waves-effect waves-light btn-info btn-circle pull-right m-l-20">
+                        <i class="ti-settings text-white"></i>
+                    </button>
+                </div>
+                <!-- /.col-lg-12 -->
+            </div>
+            {% verbatim %}
+            <div id="app" class="row">
+                <div id="updateRibModal" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="updatemyLargeModalLabel" aria-hidden="true" style="display: none;">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                                <h4 class="modal-title" id="openModalLabel"><span>开启转发路径</span></h4>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" id="deviceId">
+                                <div class="form-group">
+                                    <label for="update_table_size" class="control-label">源前缀</label>
+                                    <input type="text" class="form-control" id="srcIP" v-model="editInfo.srcIP">
+                                </div>
+                                <div class="form-group">
+                                    <label for="update_table_size" class="control-label">目的前缀</label>
+                                    <input type="text" class="form-control" id="dstIP" v-model="editInfo.dstIP">
+                                </div>
+                                <div class="form-group">
+                                    <label for="update_table_size" class="control-label">下一跳</label>
+                                    <input type="text" class="form-control" id="next_hop" v-model="editInfo.next_hop">
+                                </div>
+                                <div class="form-group">
+                                    <label for="update_table_size" class="control-label">入接口</label>
+                                    <input type="number" class="form-control" id="inInterface" min="1" max="1024" v-model="editInfo.inInterface">
+                                </div>
+                                <div class="form-group">
+                                    <label for="update_table_size" class="control-label">出接口</label>
+                                    <input type="number" class="form-control" id="outInterface" min="1" max="1024" v-model="editInfo.outInterface">
+                                </div>
+
+                                <button class="btn btn-success waves-effect waves-light" type="button" id="update_table_button" @click="updateInfo">
+                                    <span class="btn-label">
+                                        <i class="fa fa-refresh fa-spin"></i>
+                                    </span>更新
+                                </button>
+                                <!-- 新增的显示更新状态的元素 -->
+                                <div id="update_status_message" style="display:none; margin-top: 20px;" class="alert"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-danger waves-effect text-left" data-dismiss="modal">关闭</button>
+                            </div>
+                        </div>
+                        <!-- /.modal-content -->
+                    </div>
+                    <!-- /.modal-dialog -->
+                </div>
+
+                <div class="col-lg-12 col-sm-12 col-xs-12" v-for="(v, index) of controllers" :key="v.deviceId">
+                    <div class="white-box" :id="'divwrapper_' + index" style="position: relative;">
+                        <div style="display: flex">
+                            <h3 class="box-title m-b-20" style="flex: 1">控制器ID：{{ v.deviceId }}</h3>
+
+                            <div>
+                                <button class="btn btn-primary waves-effect waves-light m-r-20" id="edit_lab_0" type="button" onclick="openpath(this)"><span class="btn-label"><i class="fa fa-edit"></i></span>开启验证路径</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="row">
+                                <div class="col-md-4" style="margin-bottom: 10px">路由表大小：{{ v.deviceNum }} 条</div>
+                                <div class="col-md-4" style="margin-bottom: 10px">验证路径数量：{{ v.pathNum }} 条</div>
+                                <div class="col-md-4" style="margin-bottom: 10px">数据平面设备数量：{{ v.ribLen }} 个</div>
+                            </div>
+                            <div style="margin-top: 24px; margin-bottom: 32px; border-block-start: 1px solid rgba(5, 5, 5, 0.06)"></div>
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">设备ID</th>
+                                        <th scope="col">源前缀</th>
+                                        <th scope="col">目的前缀</th>
+                                        <th scope="col">下一跳</th>
+                                        <th scope="col">入接口</th>
+                                        <th scope="col">出接口</th>
+                                        <th scope="col">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(rib, ribIndex) of tops" :key="rib.deviceId">
+                                        <th scope="row">{{ rib.deviceId }}</th>
+                                        <td>{{ rib.srcIP }}</td>
+                                        <td>{{ rib.dstIP }}</td>
+                                        <td>{{ rib.next_hop }}</td>
+                                        <td>{{ rib.inInterface }}</td>
+                                        <td>{{ rib.outInterface }}</td>
+                                        <td>
+                                            <button class="btn btn-outline-secondary" type="button" @click="updaterib(ribIndex)" title="编辑路由表">
+                                                <i class="fa fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-outline-secondary" type="button" @click="deleterib(rib.deviceId)" title="删除路由表项">
+                                                <i class="fa fa-trash-o"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% endverbatim %}
+
+            <div class="row" id="rowtoinsertlab">
+
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- Right sidebar -->
+            <!-- ============================================================== -->
+            <!-- .right-sidebar -->
+            <div class="right-sidebar">
+                <div class="slimscrollright">
+                    <div class="rpanel-title">更换主题和颜色<span><i class="ti-close right-side-toggle"></i></span> </div>
+                    <div class="r-panel-body">
+                        <ul id="themecolors" class="m-t-20">
+                            <li><b>浅色</b></li>
+                            <li><a href="javascript:void(0)" data-theme="default" class="default-theme">1</a></li>
+                            <li><a href="javascript:void(0)" data-theme="green" class="green-theme">2</a></li>
+                            <li><a href="javascript:void(0)" data-theme="gray" class="yellow-theme">3</a></li>
+                            <li><a href="javascript:void(0)" data-theme="blue" class="blue-theme">4</a></li>
+                            <li><a href="javascript:void(0)" data-theme="purple" class="purple-theme">5</a></li>
+                            <li><a href="javascript:void(0)" data-theme="megna" class="megna-theme">6</a></li>
+                            <li><b>深色</b></li>
+                            <br/>
+                            <li><a href="javascript:void(0)" data-theme="default-dark" class="default-dark-theme">7</a></li>
+                            <li><a href="javascript:void(0)" data-theme="green-dark" class="green-dark-theme">8</a></li>
+                            <li><a href="javascript:void(0)" data-theme="gray-dark" class="yellow-dark-theme">9</a></li>
+                            <li><a href="javascript:void(0)" data-theme="blue-dark" class="blue-dark-theme">10</a></li>
+                            <li><a href="javascript:void(0)" data-theme="purple-dark" class="purple-dark-theme">11</a></li>
+                            <li><a href="javascript:void(0)" data-theme="megna-dark" class="megna-dark-theme working">12</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- jQuery -->
+<script src="/static/plugins/bower_components/jquery/dist/jquery.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        $(window).paroller();
+
+        $("#LeftSlidebar").load("{% static '/html/LeftSlidebarAdmin.html' %}", function () {
+            <!-- Menu Plugin JavaScript -->
+            $.getScript("{% static '/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.js' %}", function () {
+                <!-- Custom Theme JavaScript -->
+                $.getScript("{% static '/js/custom.min.js' %}");
+            });<!-- Menu Plugin JavaScript -->
+        });
+        $("#TopNavigation").load("/static/html/TopNavigationStudent.html", function () {
+        });
+    });
+</script>
+
+<!-- Bootstrap Core JavaScript -->
+<script src="{% static '/bootstrap/dist/js/bootstrap.min.js' %}"></script>
+<!--slimscroll JavaScript -->
+<script src="{% static '/js/jquery.slimscroll.js' %}"></script>
+<!--Wave Effects -->
+<script src="{% static '/js/waves.js' %}"></script>
+<!--Style Switcher -->
+<script src="{% static '/plugins/bower_components/styleswitcher/jQuery.style.switcher.js' %}"></script>
+<!-- Sweet-Alert  -->
+<script src="{% static '/plugins/bower_components/sweetalert/sweetalert.min.js' %}"></script>
+<script src="{% static '/plugins/bower_components/sweetalert/jquery.sweet-alert.custom.js' %}"></script>
+<!--遮罩插件-->
+<script src="/static/js/busy-load/dist/app.min.js"></script>
+<script src="/static/paroller/jquery.paroller.min.js"></script>
+<script src="https://unpkg.com/vue@3"></script>
+<script type="module">
+    const { createApp, ref } = Vue;
+
+    createApp({
+        setup() {
+            let controllers = ref([]);
+            let tops = ref([]);
+            let editInfo = ref({});
+
+            const updateInfo = async () => {
+                try {
+                    const response = await $.ajax({
+                        type: "POST",
+                        url: `/controller/update_rib?device_id=${editInfo.value.deviceId}`,
+                        dataType: "json",
+                        contentType: "application/json",
+                        data: JSON.stringify({
+                            srcIP: editInfo.value.srcIP,
+                            dstIP: editInfo.value.dstIP,
+                            nextHop: editInfo.value.next_hop,
+                            inInterfaceId: editInfo.value.inInterface,
+                            outInterfaceId: editInfo.value.outInterface
+                        })
+                    });
+
+                    if (response.code === 200) {
+                        $("#updateRibModal").modal('hide');
+                        swal({
+                            title: "提示",
+                            text: '更新成功',
+                            type: "success",
+                            timer: 1000,
+                            showConfirmButton: false
+                        });
+                        setTimeout(() => {
+                            location.reload(); // 刷新页面
+                        }, 1000); // 1秒后刷新页面
+                    } else {
+                        throw new Error(response.message);
+                    }
+                } catch (error) {
+                    swal({
+                        title: "更新失败",
+                        text: error.message,
+                        type: "error",
+                        timer: 1000,
+                        showConfirmButton: false
+                    });
+                }
+            };
+
+            return {
+                controllers,
+                tops,
+                editInfo,
+                updateInfo,
+                updaterib(index) {
+                    editInfo.value = { ...tops.value[index], deviceId: tops.value[index].deviceId };
+                    $("#updateRibModal").modal();
+                },
+                deleterib(deviceId) {
+                    swal({
+                        title: "确定删除路由表项吗?",
+                        text: "删除后一切数据无法恢复!",
+                        type: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#DD6B55",
+                        confirmButtonText: "删除",
+                        cancelButtonText: "取消",
+                        closeOnConfirm: false
+                    }, function () {
+                        // 显示加载中遮罩
+                        $("#page-wrapper").busyLoad("show", {
+                            text: "删除中 ...",
+                            animation: "fade",
+                            background: "rgba(0, 0, 0, 0.86)",
+                            spinner: "cube-grid"
+                        });
+
+                        $.ajax({
+                            type: "POST",
+                            url: `/controller/delete_rib?device_id=${deviceId}`,
+                            dataType: "json",
+                            contentType: "application/json",
+                            data: JSON.stringify({})
+                        }).always(function () {
+                            // 隐藏加载中遮罩
+                            $("#page-wrapper").busyLoad("hide");
+                        }).done(function (response) {
+                            if (response.code === 200) {
+                                swal({
+                                    title: "删除成功",
+                                    text: response.message,
+                                    type: "success",
+                                    timer: 1000,
+                                });
+                                location.reload();
+                            } else {
+                                swal({
+                                    title: "删除失败",
+                                    text: response.message,
+                                    type: "error",
+                                    timer: 1000,
+                                    showConfirmButton: false
+                                });
+                            }
+                        }).fail(function () {
+                            swal({
+                                title: "通信失败",
+                                text: "请检查网络",
+                                type: "error",
+                                showConfirmButton: true,
+                                confirmButtonText: "确定",
+                            });
+                        });
+                    });
+                }
+            };
+        },
+        mounted() {
+            var that = this;
+            // 获取设备列表
+            $.ajax({
+                type: "POST",
+                url: "/controller/showController",
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify({})
+            }).always(function () {
+                //隐藏加载中遮罩
+                $("#page-wrapper").busyLoad("hide");
+            }).done(function (response) {
+
+                if (response.code === 200) {
+                    if (response.data == null || response.data.length == 0) {
+                        $("#rowtoinsertlab").append(
+                            "没有控制器"
+                        );
+                        return;
+                    }
+
+                    that.controllers = response.data;
+                } else {
+                    swal({
+                        title: "获取设备节点失败",
+                        text: response.message,
+                        type: "error",
+                        timer: 1000,
+                        showConfirmButton: false
+                    });
+                }
+            }).fail(function () {
+                swal({
+                    title: "通信失败",
+                    text: "请检查网络",
+                    type: "error",
+                    showConfirmButton: true,
+                    confirmButtonText: "确定",
+                });
+            });
+            $.ajax({
+                type: "POST",
+                url: "/controller/genTopo",
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify({})
+            }).done(function (response) {
+                if (response.code === 200) {
+                    that.tops = response.data;
+                } else {
+                    swal({
+                        title: "获取端口信息失败",
+                        text: response.message,
+                        type: "error",
+                        timer: 1000,
+                        showConfirmButton: false
+                    });
+                }
+            }).fail(function () {
+                swal({
+                    title: "通信失败",
+                    text: "请检查网络",
+                    type: "error",
+                    showConfirmButton: true,
+                    confirmButtonText: "确定",
+                });
+            });
+        }
+    }).mount('#app');
+</script>
+
+<script>
+
+    var externallabresponse;
+    // 显示模态框的函数：每次点击按钮时，将相关的隐藏设备 ID 字段设置正确，并重置所有输入框
+    function showAddRoutingTableModal(button) {
+        // 从按钮 ID 中提取设备索引
+        var buttonId = $(button).attr("id");
+        var index = parseInt(buttonId.split("_")[1]);
+        // 将模态框中的隐藏字段设置为对应的设备 ID
+        var deviceId = externallabresponse.data[index].deviceId;
+        $("#routingTableDeviceId").val(deviceId);
+
+        // 清空之前的输入值
+        $("#sourcePrefix").val("");
+        $("#destinationPrefix").val("");
+        $("#nextHop").val("");
+        $("#ingressInterface").val("");
+        $("#egressInterface").val("");
+
+        // 使用 `modal('show')` 方法每次都显示模态框
+        $("#addRoutingTableModal").modal("show");
+    }
+
+    $("#submitRoutingTable").click(function () {
+        var deviceId = $("#routingTableDeviceId").val();
+        var sourcePrefix = $("#sourcePrefix").val();
+        var destinationPrefix = $("#destinationPrefix").val();
+        var nextHop = $("#nextHop").val();
+        var ingressInterface = $("#ingressInterface").val();
+        var egressInterface = $("#egressInterface").val();
+        // 关闭模态框
+        $("#addRoutingTableModal").modal("hide");
+
+        // 显示加载指示器
+        $("#page-wrapper").busyLoad("show", {
+            text: "添加路由表中...",
+            animation: "fade",
+            background: "rgba(0, 0, 0, 0.86)",
+            spinner: "cube-grid"
+        });
+
+        // 发起AJAX请求提交路由表数据
+        $.ajax({
+            type: "POST",
+            url: "/routingTable/add",
+            dataType: "json",
+            contentType: "application/json",
+            data: JSON.stringify({
+                deviceId: deviceId,
+                sourcePrefix: sourcePrefix,
+                destinationPrefix: destinationPrefix,
+                nextHop: nextHop,
+                ingressInterface: ingressInterface,
+                egressInterface: egressInterface
+            })
+        }).always(function () {
+            // 隐藏加载指示器
+            $("#page-wrapper").busyLoad("hide");
+        }).done(function (response) {
+            if (response.code === 200) {
+                swal({
+                    title: "路由表添加成功",
+                    text: response.message,
+                    type: "success",
+                    timer: 1000
+                });
+                location.reload();
+            } else {
+                swal({
+                    title: "错误",
+                    text: response.message,
+                    type: "error",
+                    timer: 1000,
+                    showConfirmButton: false
+                });
+            }
+        }).fail(function () {
+            swal({
+                title: "通信错误",
+                text: "请检查网络连接。",
+                type: "error",
+                confirmButtonText: "确定"
+            });
+        });
+    });
+
+    function openpath(inparam) {
+        const deviceIds = [1, 2]; // 需要开启的设备ID
+        let currentIndex = 0;
+        var maskid = "divwrapper_" + 1;
+        swal({
+            title: "确定开启验证路径吗?",
+            text: "当前验证开关状态：关",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#DD6B55",
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            closeOnConfirm: false
+        }, function () {
+            $("#" + maskid).busyLoad("show", {
+                text: "开启中 ...",
+                animation: "fade",
+                background: "rgba(0, 0, 0, 0.86)",
+                spinner: "cube-grid"
+            });
+
+            function sendRequest() {
+                if (currentIndex < deviceIds.length) {
+                    $.ajax({
+                        type: "POST",
+                        url: "/devices/verifySet",
+                        dataType: "json",
+                        contentType: "application/json",
+                        data: JSON.stringify({ id: deviceIds[currentIndex] })
+                    }).done(function (response) {
+                        if (response.code === 200) {
+                            currentIndex++;
+                            if (currentIndex < deviceIds.length) {
+                                sendRequest();
+                            } else {
+                                $("#" + maskid).busyLoad("hide");
+                                swal({
+                                    title: "开启成功",
+                                    text: "验证路径已成功开启",
+                                    type: "success",
+                                    timer: 1500,
+                                }, function () {
+                                    window.location.href = "http://127.0.0.1:8000/device_manage";
+                                });
+                            }
+                        } else {
+                            $("#" + maskid).busyLoad("hide");
+                            swal({
+                                title: "开启失败",
+                                text: response.message,
+                                type: "error",
+                                timer: 1000,
+                                showConfirmButton: false
+                            });
+                        }
+                    }).fail(function () {
+                        $("#" + maskid).busyLoad("hide");
+                        swal({
+                            title: "通信失败",
+                            text: "请检查网络",
+                            type: "error",
+                            showConfirmButton: true,
+                            confirmButtonText: "确定",
+                        });
+                    });
+                }
+            }
+            sendRequest();
+        });
+    }
+
+
+    //删除控制器（留空）
+    function delController(inparam) {
+        swal({
+            title: "确定删除控制器吗?",
+            text: "删除后一切数据无法恢复!",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#DD6B55",
+            confirmButtonText: "删除",
+            cancelButtonText: "取消",
+            closeOnConfirm: false
+        }, function () {
+            //sample:delete_lab_0
+            var todeleteid = $(inparam).attr("id");
+            var arrayindex = parseInt(todeleteid.substring(todeleteid.lastIndexOf("_") + 1)); //获取到实际的index
+            var idindatabase = externallabresponse.data[arrayindex].id;
+
+            var maskid = "divwrapper_" + arrayindex;
+
+            $("#" + maskid).busyLoad("show", {
+                text: "删除中 ...",
+                animation: "fade",
+                background: "rgba(0, 0, 0, 0.86)",
+                spinner: "cube-grid"
+            });
+            //发送请求
+            $.ajax({
+                type: "POST",
+                url: "/lab/deleteLab.action",
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    id: idindatabase
+                })
+            }).always(function () {
+                //隐藏加载中遮罩
+                $("#" + maskid).busyLoad("hide");
+
+            }).done(function (response) {
+
+                if (undefined === response.code) {
+                    swal({
+                        title: "删除成功",
+                        text: response.message,
+                        type: "success",
+                        timer: 1000,
+                    });
+                    location.reload();
+
+                } else {
+                    swal({
+                        title: "删除失败",
+                        text: response.message,
+                        type: "error",
+                        timer: 1000,
+                        showConfirmButton: false
+                    });
+                }
+
+            }).fail(function () {
+                swal({
+                    title: "通信失败",
+                    text: "请检查网络",
+                    type: "error",
+                    showConfirmButton: true,
+                    confirmButtonText: "确定",
+                });
+            });
+        });
+    }
+
+    //用来展示路由表信息的
+    function loadRIB(inparam) {
+        var toloadid = $(inparam).attr("id");
+        var arrayindex = parseInt(toloadid.substring(toloadid.lastIndexOf("_") + 1));
+        var divnameid = "toinsertteacher_" + arrayindex;
+        var masknameid = "divwrapper_" + arrayindex;
+
+        $("#" + masknameid).busyLoad("show", {
+            text: "获取中 ...",
+            animation: "fade",
+            background: "rgba(0, 0, 0, 0.86)",
+            spinner: "cube-grid"
+        });
+    }
+
+    //用于添加路由表 需加入接口
+    function newRIB(inparam) {
+        // 清空所有输入框，每次打开模态框时执行
+        $("#sourcePrefix").val("");
+        $("#destinationPrefix").val("");
+        $("#nextHop").val("");
+        $("#ingressInterface").val("");
+        $("#egressInterface").val("");
+        $("#insertRIBmodal").modal(); // 显示模态窗口
+    }
+
+    $(document).ready(function () {
+        // 刷新页面
+        $("#refresh_controller").click(function () {
+            location.reload();  // 刷新当前页面
+        });
+
+        //新增控制器节点
+        $("#new_controller").click(function () {
+            $("#insert_ip_address").val("");
+            $("#insert_controller_name").val("");
+            $("#insert_controller_about").val("");
+
+            $("#insertcontrollermodal").modal();
+        });
+
+        // 新增控制器 ---不确定先模拟(后续功能需要更换成接口)
+        $("#insert_controller_button").click(function () {
+            var ipAddress = document.getElementById("insert_ip_address").value;
+            var deviceName = document.getElementById("insert_controller_name").value;
+            var deviceAbout = document.getElementById("insert_controller_about").value;
+
+            var ipRegex = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?:\/[0-9]{1,2})?$/;
+            if (!ipRegex.test(ipAddress)) {
+                alert("请输入有效的IP地址，例如：10.1.1.1/24");
+                return false;
+            }
+            if (deviceName.length > 20) {
+                alert("设备名称不能超过20字");
+                return false;
+            }
+            if (deviceAbout.length > 50) {
+                alert("介绍不能超过50字");
+                return false;
+            }
+            //使用静态
+            swal({
+                title: "提交成功",
+                text: "您的设备信息已更新",
+                icon: "success",
+                button: false, // 修改此处以确保显示“OK”按钮
+                timer: 2000
+            });
+            $("#insertcontrollermodal").modal('hide');  // 关闭模态窗口
+        });
+
+        $("#insert_RIB_button").click(function () {
+            var deviceId = $("#routingTableDeviceId").val(); // 获取 device_id
+            console.log(deviceId);
+            var srcIP = $("#sourcePrefix").val();
+            var dstIP = $("#destinationPrefix").val();
+            var nextHop = $("#nextHop").val();
+            var ingressInterface = $("#ingressInterface").val();
+            var outgressInterface = $("#egressInterface").val();
+            var ipWithMaskRegex = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?:\/[0-9]{1,2})?$/;
+            var ipOnlyRegex = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/;
+
+            // 验证源IP和目的IP（允许带子网掩码）
+            if (!ipWithMaskRegex.test(srcIP)) {
+                alert("请输入有效的源IP地址，例如：10.0.8.1/24");
+                return false;
+            }
+
+            if (!ipWithMaskRegex.test(dstIP)) {
+                alert("请输入有效的目的IP地址，例如：10.0.8.1/24");
+                return false;
+            }
+
+            // 验证nextHop IP（仅IP地址，不包括子网掩码）
+            if (!ipOnlyRegex.test(nextHop)) {
+                alert("请输入有效的下一跳IP地址，例如：10.0.8.1");
+                return false;
+            }
+
+            // 验证ingressInterface和outgressInterface是否为正整数
+            if (!/^\d+$/.test(ingressInterface) || !/^\d+$/.test(outgressInterface)) {
+                alert("接口值必须为正整数");
+                return false;
+            }
+
+            // 发送更新请求
+            $.ajax({
+                type: "POST",
+                url: `/controller/update_rib?device_id=${deviceId}`,  // 这里使用获取到的 device_id
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    srcIP: srcIP,
+                    dstIP: dstIP,
+                    nextHop: nextHop,
+                    inInterfaceId: ingressInterface,
+                    outInterfaceId: outgressInterface
+                })
+            }).done(function (response) {
+                if (response.code === 200) {
+                    swal({
+                        title: "提交成功",
+                        text: "您的设备信息已更新",
+                        icon: "success",
+                        button: "OK",
+                        timer: 2000
+                    });
+                } else {
+                    swal({
+                        title: "提交失败",
+                        text: response.message,
+                        icon: "error",
+                        button: "OK",
+                        timer: 2000
+                    });
+                }
+            }).fail(function () {
+                swal({
+                    title: "通信错误",
+                    text: "请检查网络连接。",
+                    icon: "error",
+                    button: "OK",
+                    timer: 2000
+                });
+            });
+
+            $("#insertRIBmodal").modal('hide');  // 关闭模态窗口
+        });
+
+
+        // 显示加载中遮罩
+        $("#page-wrapper").busyLoad("show", {
+            text: "加载中 ...",
+            animation: "fade",
+            background: "rgba(0, 0, 0, 0.86)",
+            spinner: "cube-grid"
+        });
+
+    });
+
+</script>
+</body>
+
+</html>

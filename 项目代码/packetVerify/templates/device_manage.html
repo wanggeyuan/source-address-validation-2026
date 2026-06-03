@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    {%  load static %}
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static '/plugins/images/favicon.png' %}">
+    <title>源地址验证后台管理</title>
+    <!-- Bootstrap Core CSS -->
+    <link href="{%  static '/bootstrap/dist/css/bootstrap.min.css' %}" rel="stylesheet">
+    <!-- Menu CSS -->
+    <link href="{% static '/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.css' %}" rel="stylesheet">
+    <!-- animation CSS -->
+    <link href="{% static '/css/animate.css' %}" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{% static '/css/style.css' %}" rel="stylesheet">
+    <!-- color CSS -->
+    <link href="{% static '/css/colors/default.css' %}" id="theme" rel="stylesheet">
+    <!--遮罩-->
+    <link href="{% static '/css/busy-load/dist/app.min.css' %}" rel="stylesheet">
+    <!--alerts CSS -->
+    <link href="{% static '/plugins/bower_components/sweetalert/sweetalert.css' %}" rel="stylesheet" type="text/css">
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+</head>
+
+<body class="fix-header">
+<!-- Preloader -->
+<div class="preloader">
+    <svg class="circular" viewBox="25 25 50 50">
+        <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" />
+    </svg>
+</div>
+<div class="preloader">
+    <svg class="circular" viewBox="25 25 50 50">
+        <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" />
+    </svg>
+</div>
+<div id="waitingModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body">
+                <p>请等待... 正在生成验证表</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="wrapper">
+    <!-- Topbar header - style you can find in pages.scss -->
+    <div id="TopNavigation"></div>
+
+    <!-- Left Sidebar - style you can find in sidebar.scss  -->
+    <div id="LeftSlidebar"></div>
+
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <div id="insertdevicemodal" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="insertmyLargeModalLabel" aria-hidden="true" style="display: none;">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                            <h4 class="modal-title" id="insertmyLargeModalLabel"><span>新增设备节点</span></h4>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label for="insert_device_type" class="control-label">设备类型</label>
+                                <select class="form-control" id="insert_device_type">
+                                    <option value="router">路由器</option>
+                                    <option value="terminal">终端</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_device_name" class="control-label">设备名称(20字内)</label>
+                                <input type="text" class="form-control" id="insert_device_name" maxlength="20" placeholder="示例：S1">
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_throughput" class="control-label">吞吐量</label>
+                                <input type="number" class="form-control" id="insert_throughput" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_verify_speed" class="control-label">验证速度</label>
+                                <input type="number" class="form-control" id="insert_verify_speed" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_avg_delay" class="control-label">平均延迟</label>
+                                <input type="number" class="form-control" id="insert_avg_delay" value="0.0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_verify_mode" class="control-label">验证模式</label>
+                                <div class="checkbox">
+                                    <label>
+                                        <input type="checkbox" id="insert_verify_mode"> 启用验证模式
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_table_usage" class="control-label">表使用率</label>
+                                <input type="number" class="form-control" id="insert_table_usage" value="0.0" step="0.1" min="0" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="addPortInfo"> 是否添加端口信息
+                                </label>
+                            </div>
+                            <div id="portInfoForm" style="display: none;">
+                                <div class="form-group">
+                                    <label>端口名称</label>
+                                    <input type="text" class="form-control" id="portName" value="v6_1" placeholder="请输入端口名称（示例：v6_1）">
+                                </div>
+                                <div class="form-group">
+                                    <label>IP地址</label>
+                                    <input type="text" class="form-control" id="ipAddress" placeholder="请输入IP地址（示例：fd00:6::1/64）">
+                                </div>
+                                <div class="form-group">
+                                    <label>掩码</label>
+                                    <input type="number" class="form-control" id="mask" value="64" placeholder="请输入掩码（示例：64）">
+                                </div>
+                                <div class="form-group">
+                                    <label>速率</label>
+                                    <input type="number" class="form-control" id="arriveSpeed" value="0" placeholder="请输入速率">
+                                </div>
+                                <div class="form-group">
+                                    <label>接收(rx)</label>
+                                    <input type="number" class="form-control" id="rx" value="0" placeholder="请输入接收值">
+                                </div>
+                                <div class="form-group">
+                                    <label>发送(tx)</label>
+                                    <input type="number" class="form-control" id="tx" value="0" placeholder="请输入发送值">
+                                </div>
+                            </div>
+                            <button class="btn btn-success waves-effect waves-light" type="button" id="insert_device_button">
+                                <span class="btn-label">
+                                    <i class="fa fa-check"></i>
+                                </span>提交
+                            </button>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger waves-effect text-left" data-dismiss="modal">关闭</button>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+
+            <!-- 编辑表大小的表单 -->
+            <div id="updatetablesize" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="updatemyLargeModalLabel" aria-hidden="true" style="display: none;">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                            <h4 class="modal-title" id="updatemyLargeModalLabel"><span>编辑表大小</span></h4>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="update_lab_id">
+                            <div class="form-group">
+                                <label for="update_table_size" class="control-label">表大小 (介于1和1024之间)</label>
+                                <input type="number" class="form-control" id="update_table_size" min="1" max="1024">
+                            </div>
+                            <button class="btn btn-success waves-effect waves-light" type="button" id="update_table_button">
+                                <span class="btn-label">
+                                    <i class="fa fa-refresh fa-spin"></i>
+                                </span>更新
+                            </button>
+                            <!-- 新增的显示更新状态的元素 -->
+                            <div id="update_status_message" style="display:none; margin-top: 20px;" class="alert"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger waves-effect text-left" data-dismiss="modal">关闭</button>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="page-title">源地址验证设备节点</div>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12 tool-container">
+                    <button class="btn btn-success waves-effect waves-light" type="button" id="new_device">
+                        <span class="btn-label">
+                            <i class="fa fa-plus"></i>
+                        </span>新增设备节点
+                    </button>
+                    <button class="btn btn-primary waves-effect waves-light" type="button" id="new_port">
+                        <span class="btn-label">
+                            <i class="fa fa-plug"></i>
+                        </span>新增端口信息
+                    </button>
+                    <button class="btn btn-danger waves-effect waves-light" type="button" id="delete_device">
+                        <span class="btn-label">
+                            <i class="fa fa-trash"></i>
+                        </span>删除设备节点
+                    </button>
+                    <button class="btn btn-danger waves-effect waves-light" type="button" id="delete_port">
+                        <span class="btn-label">
+                            <i class="fa fa-trash"></i>
+                        </span>删除端口
+                    </button>
+                    <button class="btn btn-info waves-effect waves-light" type="button" id="refresh_devices">
+                        <span class="btn-label">
+                            <i class="fa fa-refresh"></i>
+                        </span> 重新加载设备
+                    </button>
+                    <button class="right-side-toggle waves-effect waves-light btn-info btn-circle pull-right m-l-20"><i class="ti-settings text-white"></i></button>
+                </div>
+                <!-- /.col-lg-12 -->
+            </div>
+            {% verbatim %}
+            <div id="app" class="row">
+                <div class="col-lg-12 col-sm-12 col-xs-12" v-for="(v, index) of devices">
+                    <div class="white-box" id="divwrapper_0" style="position: relative;">
+                        <div style="display: flex">
+                            <h3 class="box-title m-b-20" style="flex: 1">设备名称：{{ v.deviceInfo.deviceName }}</h3>
+                            <div>
+                                <button class="btn btn-primary waves-effect waves-light m-r-20" id="edit_lab_0" type="button" onclick="tablesize()">
+                                    <span class="btn-label"><i class="fa fa-edit"></i></span>编辑表大小
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="row">
+                                <!-- <div class="col-md-4" style="margin-bottom: 10px">设备名称：{{ v.deviceInfo.deviceName }}</div> -->
+                                <div class="col-md-4" style="margin-bottom: 10px">设备类型：{{ v.deviceInfo.deviceType }}</div>
+                                <div class="col-md-4" style="margin-bottom: 10px">吞吐量：{{ v.deviceInfo.throughput }} pps</div>
+                                <div class="col-md-4" style="margin-bottom: 10px">验证速率：{{ v.deviceInfo.verifySpeed }} pps</div>
+                                <div class="col-md-4" style="margin-bottom: 10px">平均时延：{{ v.deviceInfo.avgDelay }} ms</div>
+                                <div class="col-md-4" style="margin-bottom: 10px; display: flex">验证开关：<input :checked="v.deviceInfo.verifyMode" style="margin: 0" type="checkbox" v-on:change="verifyset(index)" /></div>
+                                <div class="col-md-4" style="margin-bottom: 10px">表利用率：{{ v.deviceInfo.tableUsage }}%</div>
+                            </div>
+
+                            <div style="margin-top: 24px; margin-bottom: 32px; border-block-start: 1px solid rgba(5, 5, 5, 0.06)"></div>
+                                <h3 class="box-title m-b-1" style="flex: 10%;">端口信息表</h3>
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">端口名称</th>
+                                            <th scope="col">IP地址</th>
+                                            <th scope="col">掩码</th>
+                                            <th scope="col">速率</th>
+                                            <th scope="col">接收(rx)</th>
+                                            <th scope="col">发送(tx)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr v-for="(v, index2) of devicePorts[v.deviceId]">
+                                        <td>{{ v.portName }}</td>
+                                        <td>{{ modifyIpAddress(v.ipAddress, index, index2) }}</td>
+                                        <td>{{ v.mask }}</td>
+                                        <td>{{ v.arriveSpeed }}</td>
+                                        <td>{{ v.rx }}</td>
+                                        <td>{{ v.tx }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            <!-- 开关起显示验证表 -->
+                            <div v-if="showVerifyTable && v.deviceInfo.verifyMode">
+                                <div style="margin-top: 24px; margin-bottom: 32px; border-block-start: 1px solid rgba(5, 5, 5, 0.06)"></div>
+                                <h3 class="box-title m-b-1" style="flex: 10%;">验证表</h3>
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <!-- 提取IP地址的前三个部分，并添加0 -->
+                                            <th scope="col" width="200px">源前缀: {{ devicePorts[v.deviceId][0].ipAddress.split('.').slice(0, 3).join('.') + '.0' }}/{{ devicePorts[v.deviceId][0].mask }}</th>
+                                            <th scope="col">验证端口: 0</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            {% endverbatim %}
+            <div class="row" id="rowtoinsertlab"></div>
+            <!-- ============================================================== -->
+            <!-- Right sidebar -->
+            <!-- ============================================================== -->
+            <!-- .right-sidebar -->
+            <div class="right-sidebar">
+                <div class="slimscrollright">
+                    <div class="rpanel-title">更换主题和颜色<span><i class="ti-close right-side-toggle"></i></span> </div>
+                    <div class="r-panel-body">
+                        <ul id="themecolors" class="m-t-20">
+                            <li><b>浅色</b></li>
+                            <li><a href="javascript:void(0)" data-theme="default" class="default-theme">1</a></li>
+                            <li><a href="javascript:void(0)" data-theme="green" class="green-theme">2</a></li>
+                            <li><a href="javascript:void(0)" data-theme="gray" class="yellow-theme">3</a></li>
+                            <li><a href="javascript:void(0)" data-theme="blue" class="blue-theme">4</a></li>
+                            <li><a href="javascript:void(0)" data-theme="purple" class="purple-theme">5</a></li>
+                            <li><a href="javascript:void(0)" data-theme="megna" class="megna-theme">6</a></li>
+                            <li><b>深色</b></li>
+                            <br/>
+                            <li><a href="javascript:void(0)" data-theme="default-dark" class="default-dark-theme">7</a></li>
+                            <li><a href="javascript:void(0)" data-theme="green-dark" class="green-dark-theme">8</a></li>
+                            <li><a href="javascript:void(0)" data-theme="gray-dark" class="yellow-dark-theme">9</a></li>
+                            <li><a href="javascript:void(0)" data-theme="blue-dark" class="blue-dark-theme">10</a></li>
+                            <li><a href="javascript:void(0)" data-theme="purple-dark" class="purple-dark-theme">11</a></li>
+                            <li><a href="javascript:void(0)" data-theme="megna-dark" class="megna-dark-theme working">12</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- ============================================================== -->
+            <!-- End Right sidebar -->
+            <!-- ============================================================== -->
+        </div>
+        <!-- /.container-fluid -->
+
+    </div>
+    <!-- ============================================================== -->
+    <!-- End Page Content -->
+    <!-- ============================================================== -->
+</div>
+
+<!-- jQuery -->
+<script src="/static/plugins/bower_components/jquery/dist/jquery.min.js"></script>
+<script src="https://unpkg.com/vue@3"></script>
+
+<script type="module">
+    const { createApp, ref } = Vue;
+
+    const app = createApp({
+        setup() {
+            let devices = ref([]);
+            let devicePorts = ref({});
+            let showVerifyTable = ref(false);
+
+            const toggleVerifyTable = () => {
+                showVerifyTable.value = !showVerifyTable.value;
+                // 如果验证开关关闭，将showVerifyTable设为false
+                if (!showVerifyTable.value) {
+                    showVerifyTable.value = false;
+                }
+            };
+
+            return {
+                devices,
+                devicePorts,
+                showVerifyTable,
+                toggleVerifyTable,
+                verifyset(deviceIndex) {
+                    let verifyMode = devices.value[deviceIndex].deviceInfo.verifyMode;
+
+                    swal({
+                        title: "确定切换验证状态吗?",
+                        text: `当前验证开关状态：` + (verifyMode ? "开" : "关"),
+                        type: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#DD6B55",
+                        confirmButtonText: verifyMode ? "关闭" : "开启",
+                        cancelButtonText: "取消",
+                        closeOnConfirm: false
+                    }, function() {
+                        var arrayindex = deviceIndex; // 获取到实际的index
+                        var idindatabase = devices.value[deviceIndex].deviceId;
+                        var maskid = "divwrapper_" + arrayindex;
+
+                        $("#" + maskid).busyLoad("show", {
+                            text: "切换中 ...",
+                            animation: "fade",
+                            background: "rgba(0, 0, 0, 0.86)",
+                            spinner: "cube-grid"
+                        });
+
+                        // 发送请求
+                        $.ajax({
+                            type: "POST",
+                            url: "/devices/verifySet",
+                            dataType: "json",
+                            contentType: "application/json",
+                            data: JSON.stringify({
+                                id: idindatabase
+                            })
+                        }).always(function() {
+                            $("#" + maskid).busyLoad("hide");
+                        }).done(function(response) {
+                            if (response.code === 200) {
+                                swal({
+                                    title: "切换成功",
+                                    text: response.message,
+                                    type: "success",
+                                    timer: 1000,
+                                });
+                                devices.value[deviceIndex].deviceInfo.verifyMode = !verifyMode;
+                                if (!devices.value[deviceIndex].deviceInfo.verifyMode) {
+                                    showVerifyTable.value = false;
+                                }
+                            } else {
+                                swal({
+                                    title: "切换失败",
+                                    text: response.message,
+                                    type: "error",
+                                    timer: 1000,
+                                    showConfirmButton: false
+                                });
+                            }
+                        }).fail(function() {
+                            swal({
+                                title: "通信失败",
+                                text: "请检查网络",
+                                type: "error",
+                                showConfirmButton: true,
+                                confirmButtonText: "确定",
+                            });
+                        });
+                    });
+                },
+
+                modifyIpAddress(ipAddress, deviceIndex, ruleIndex) {
+                    return ipAddress;
+                }
+            };
+        },
+
+        mounted() {
+            var that = this;
+            console.log("mounted 开始执行");
+            
+            $.ajax({
+                type: "POST",
+                url: "/devices/showDevice",
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify({})
+            }).always(function() {
+                console.log("隐藏加载动画");
+                $("#page-wrapper").busyLoad("hide");
+            }).done(function(response) {
+                console.log("设备列表响应:", response);
+                if (response.code === 200) {
+                    if (!response.data || response.data.length === 0) {
+                        console.log("没有找到设备");
+                        $("#rowtoinsertlab").append("没有设备");
+                        return;
+                    }
+                    console.log("设置设备列表数据");
+                    that.devices = response.data;
+                    console.log("设备列表数据:", that.devices);
+            
+                    // 获取到设备列表后,遍历设备获取端口信息
+                    console.log("开始遍历设备获取端口信息");
+                    that.devices.forEach((device, index) => {
+                        console.log(`获取第 ${index + 1} 个设备的端口信息`);
+                        console.log("设备名称:", device.deviceInfo.deviceName);
+                        $.ajax({
+                            type: "GET",
+                            url: "/devices/getPort",
+                            data: {
+                                deviceName: device.deviceInfo.deviceName
+                            },
+                            success: function(response) {
+                                console.log(`设备 ${device.deviceInfo.deviceName} 的端口响应:`, response);
+                                if (response.code === 200) {
+                                    if (response.data.code === 404) {
+                                        console.log(`设备 ${device.deviceInfo.deviceName} 没有端口信息`);
+                                        that.devicePorts[device.deviceId] = [];
+                                        return;
+                                    }
+                                    if (!response.data || !response.data.data.devicePort || response.data.data.devicePort.length === 0) {
+                                        console.log(`设备 ${device.deviceInfo.deviceName} 端口数据为空`);
+                                        that.devicePorts[device.deviceId] = [];
+                                        return;
+                                    }
+                                    console.log(`设置设备 ${device.deviceInfo.deviceName} 的端口数据`);
+                                    // 使用设备ID作为key存储端口信息
+                                    that.devicePorts[device.deviceId] = response.data.data.devicePort;
+                                    console.log("端口数据:", that.devicePorts[device.deviceId])
+                                } else {
+                                    console.error("获取端口信息失败:", response.message);
+                                    swal({
+                                        title: "获取端口信息失败",
+                                        text: response.message,
+                                        type: "error",
+                                        timer: 1000,
+                                        showConfirmButton: false
+                                    });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                console.error("获取端口信息请求失败:", error);
+                                console.error("状态:", status);
+                                swal({
+                                    title: "通信失败", 
+                                    text: "请检查网络",
+                                    type: "error",
+                                    showConfirmButton: true,
+                                    confirmButtonText: "确定",
+                                });
+                            }
+                        });
+                    });
+                } else {
+                    console.error("获取设备节点失败:", response.message);
+                    swal({
+                        title: "获取设备节点失败",
+                        text: response.message, 
+                        type: "error",
+                        timer: 1000,
+                        showConfirmButton: false
+                    });
+                }
+            }).fail(function(xhr, status, error) {
+                console.error("获取设备列表请求失败:", error);
+                console.error("状态:", status);
+                swal({
+                    title: "通信失败",
+                    text: "请检查网络",
+                    type: "error",
+                    showConfirmButton: true,
+                    confirmButtonText: "确定",
+                });
+            });
+        }
+    });
+
+    // 创建Vue实例并挂载
+    const vm = app.mount('#app');
+
+    // 暴露方法到全局
+    window.toggleVerifyTable = function() {
+        $('#waitingModal').modal('show');
+        setTimeout(function (){
+            $('#waitingModal').modal('hide')
+        },3000)
+        setTimeout(vm.toggleVerifyTable, 3000);
+    }
+    window.tablesize = function() {
+        $("#updatetablesize").modal(); // 打开模态窗口
+
+        // 绑定更新按钮的点击事件
+        $("#update_table_button").off('click').on('click', function() {
+            swal({
+                title: "提交成功",
+                text: "设备的表大小已更新",
+                icon: "success",
+                button: false, // 修改此处以确保显示"OK"按钮
+                timer: 2000
+            });
+            $("#updatetablesize").modal('hide');  // 关闭模态窗口
+        });
+    };
+</script>
+
+<script>
+    $(document).ready(function () {
+        $(window).paroller();
+
+        $("#LeftSlidebar").load("{% static '/html/LeftSlidebarAdmin.html' %}", function () {
+            <!-- Menu Plugin JavaScript -->
+            $.getScript("{% static '/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.js' %}", function () {
+                <!-- Custom Theme JavaScript -->
+                $.getScript("{% static '/js/custom.min.js' %}");
+            });//<!-- Menu Plugin JavaScript -->
+        });
+
+        $("#TopNavigation").load("/static/html/TopNavigationStudent.html", function () {
+        });
+
+        // 刷新当前页面
+        $("#refresh_devices").click(function() {
+            location.reload();
+        });
+
+        // 新增设备节点
+        $("#new_device").click(function () {
+            $("#insert_device_type").val("router")
+            $("#insert_throughput").val("0")
+            $("#insert_verify_speed").val("0")
+            $("#insert_avg_delay").val("0.0")
+            $("#insert_verify_mode").prop('checked', false)
+            $("#insert_table_usage").val("0.0")
+
+            $("#insertdevicemodal").modal()  // 这里有bug, 打开会导致其他按钮失效
+        });
+
+        // 新增设备节点 --- 不确定先模拟(后续功能需要更换成接口)
+        $("#insert_device_button").click(async function () {
+            var deviceType = document.getElementById("insert_device_type").value;
+            var deviceName = document.getElementById("insert_device_name").value;
+            var throughput = document.getElementById("insert_throughput").value;
+            var verifySpeed = document.getElementById("insert_verify_speed").value;
+            var avgDelay = document.getElementById("insert_avg_delay").value;
+            var verifyMode = document.getElementById("insert_verify_mode").checked;
+            var tableUsage = document.getElementById("insert_table_usage").value;
+
+            // 准备设备数据
+            var deviceData = {
+                deviceType: deviceType,
+                deviceName: deviceName,
+                throughput: parseInt(throughput),
+                verifySpeed: parseInt(verifySpeed),
+                avgDelay: parseFloat(avgDelay),
+                verifyMode: verifyMode,
+                tableUsage: parseFloat(tableUsage)
+            };
+
+            try {
+                // 首先添加设备
+                const deviceResponse = await $.ajax({
+                    url: '/devices/addDevice',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(deviceData)
+                });
+
+                console.log("添加设备响应:", deviceResponse);
+                
+                if (deviceResponse.data.data.success) {
+                    // 如果设备添加成功且选择添加端口信息
+                    if (document.getElementById('addPortInfo').checked) {
+                        const portData = {
+                            portName: document.getElementById('portName').value,
+                            ipAddress: document.getElementById('ipAddress').value,
+                            mask: parseInt(document.getElementById('mask').value),
+                            arriveSpeed: parseInt(document.getElementById('arriveSpeed').value),
+                            rx: parseInt(document.getElementById('rx').value),
+                            tx: parseInt(document.getElementById('tx').value),
+                            deviceName: deviceName  // 使用新增设备时的设备名称
+                        };
+
+                        // 添加端口信息
+                        const portResponse = await $.ajax({
+                            url: '/devices/addPort',
+                            method: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify(portData)
+                        });
+
+                        if (portResponse.code === 200) {
+                            swal({
+                                title: "提交成功",
+                                text: "设备和端口信息已更新",
+                                type: "success",
+                                timer: 2000
+                            });
+                        } else {
+                            throw new Error('添加端口信息失败：' + portResponse.message);
+                        }
+                    } else {
+                        swal({
+                            title: "提交成功",
+                            text: "设备信息已更新",
+                            type: "success",
+                            timer: 2000
+                        });
+                    }
+                    
+                    $("#insertdevicemodal").modal('hide');
+                    // 刷新设备列表
+                    location.reload();
+                    
+                } else {
+                    throw new Error(deviceResponse.data.data.message || "添加设备失败");
+                }
+
+            } catch (error) {
+                console.error("操作失败:", error);
+                swal({
+                    title: "操作失败",
+                    text: error.message || "请求失败，请检查网络连接",
+                    type: "error"
+                });
+            }
+        });
+
+        // 打开就加载所有设备列表
+        $("#page-wrapper").busyLoad("show", {
+            text: "加载中 ...",
+            animation: "fade",
+            background: "rgba(0, 0, 0, 0.86)",
+            spinner: "cube-grid"
+        });
+    });
+</script>
+
+<!-- Bootstrap Core JavaScript -->
+<script src=" {% static '/bootstrap/dist/js/bootstrap.min.js' %}"></script>
+<!--slimscroll JavaScript -->
+<script src="{% static '/js/jquery.slimscroll.js' %}"></script>
+<!--Wave Effects -->
+<script src="{% static '/js/waves.js' %}"></script>
+<!--Style Switcher -->
+<script src="{% static '/plugins/bower_components/styleswitcher/jQuery.style.switcher.js' %}"></script>
+<!-- Sweet-Alert  -->
+<script src="{% static '/plugins/bower_components/sweetalert/sweetalert.min.js' %}"></script>
+<script src="{% static '/plugins/bower_components/sweetalert/jquery.sweet-alert.custom.js' %}"></script>
+<!--遮罩插件-->
+<script src="/static/js/busy-load/dist/app.min.js"></script>
+<script src="/static/paroller/jquery.paroller.min.js"></script>
+
+<script>
+    // 控制端口信息表单的显示和隐藏
+    $(document).ready(function() {
+        $('#addPortInfo').change(function() {
+            $('#portInfoForm').toggle(this.checked);
+        });
+        
+        // 根据设备类型更新默认端口名称和设备名称提示
+        $('#insert_device_type').change(function() {
+            const deviceType = $(this).val();
+            const portNameInput = $('#portName');
+            const deviceNameInput = $('#insert_device_name');
+            
+            if (deviceType === 'router') {
+                portNameInput.val('v6_1');
+                deviceNameInput.attr('placeholder', '示例：S1');
+            } else if (deviceType === 'terminal') {
+                portNameInput.val('enp2s0');
+                deviceNameInput.attr('placeholder', '示例：terminal A');
+            }
+        });
+        
+        // 页面加载时设置初始默认值
+        const initialDeviceType = $('#insert_device_type').val();
+        if (initialDeviceType === 'router') {
+            $('#portName').val('v6_1');
+            $('#insert_device_name').attr('placeholder', '示例：S1');
+        } else if (initialDeviceType === 'terminal') {
+            $('#portName').val('enp2s0');
+            $('#insert_device_name').attr('placeholder', '示例：terminal A');
+        }
+    });
+</script>
+
+<!-- 删除设备的模态框 -->
+<div id="deletedevicemodal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="deletemyModalLabel">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">×</button>
+                <h4 class="modal-title" id="deletemyModalLabel">删除设备节点</h4>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="delete_device_select" class="control-label">选择要删除的设备</label>
+                    <select class="form-control" id="delete_device_select">
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="confirm_delete">确认删除</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加JavaScript代码 -->
+<script>
+    $(document).ready(function() {
+        // 点击删除设备按钮
+        $("#delete_device").click(function() {
+            // 获取设备列表
+            $.ajax({
+                url: '/devices/showDevice',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({}),
+                success: function(response) {
+                    console.log("获取设备列表响应:", response);
+                    // 清空并填充设备下拉列表
+                    var select = $("#delete_device_select");
+                    select.empty();
+                    response.data.forEach(function(device) {
+                        select.append(new Option(device.deviceInfo.deviceName, device.deviceInfo.deviceName));
+                    });
+                    // 显示模态框
+                    $("#deletedevicemodal").modal('show');
+                },
+                error: function(xhr, status, error) {
+                    swal({
+                        title: "错误",
+                        text: "获取设备列表失败",
+                        type: "error"
+                    });
+                }
+            });
+        });
+        
+        // 确认删除按钮点击事件
+        $("#confirm_delete").click(function() {
+            var deviceName = $("#delete_device_select").val();
+            if (!deviceName) {
+                swal({
+                    title: "错误",
+                    text: "请选择要删除的设备",
+                    type: "error"
+                });
+                return;
+            }
+            
+            swal({
+                title: "确定要删除设备吗?",
+                text: `即将删除设备: ${deviceName}`,
+                type: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#DD6B55",
+                confirmButtonText: "确定删除",
+                cancelButtonText: "取消",
+                closeOnConfirm: false
+            }, function() {
+                $.ajax({
+                    url: '/devices/deleteDevice',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        deviceName: deviceName
+                    }),
+                    success: function(response) {
+                        console.log("删除设备响应:", response);
+                        if (response.data.data.data.success) {
+                            swal({
+                                title: "删除成功",
+                                text: response.data.data.data.message,
+                                type: "success",
+                                timer: 2000
+                            });
+                            $("#deletedevicemodal").modal('hide');
+                            // 刷新页面
+                            location.reload();
+                        } else {
+                            swal({
+                                title: "删除失败",
+                                text: response.data.data.data.message,
+                                type: "error"
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        swal({
+                            title: "错误",
+                            text: "删除设备失败，请检查网络连接",
+                            type: "error"
+                        });
+                    }
+                });
+            });
+        });
+    });
+</script>
+
+<!-- 添加新的端口信息模态框 -->
+<div id="addPortModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="addPortModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                <h4 class="modal-title" id="addPortModalLabel">新增端口信息</h4>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="add_port_device_select" class="control-label">选择设备</label>
+                    <select class="form-control" id="add_port_device_select">
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>端口名称</label>
+                    <input type="text" class="form-control" id="new_port_name" value="v6_1" placeholder="请输入端口名称（示例：v6_1）">
+                </div>
+                <div class="form-group">
+                    <label>IP地址</label>
+                    <input type="text" class="form-control" id="new_port_ip" placeholder="请输入IP地址（示例：fd00:6::1/64）">
+                </div>
+                <div class="form-group">
+                    <label>掩码</label>
+                    <input type="number" class="form-control" id="new_port_mask" value="64" placeholder="请输入掩码（示例：64）">
+                </div>
+                <div class="form-group">
+                    <label>速率</label>
+                    <input type="number" class="form-control" id="new_port_speed" value="0" placeholder="请输入速率">
+                </div>
+                <div class="form-group">
+                    <label>接收(rx)</label>
+                    <input type="number" class="form-control" id="new_port_rx" value="0" placeholder="请输入接收值">
+                </div>
+                <div class="form-group">
+                    <label>发送(tx)</label>
+                    <input type="number" class="form-control" id="new_port_tx" value="0" placeholder="请输入发送值">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" id="confirm_add_port">确认添加</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加新的JavaScript代码 -->
+<script>
+$(document).ready(function() {
+    // 点击新增端口信息按钮
+    $("#new_port").click(function() {
+        // 获取设备列表
+        $.ajax({
+            url: '/devices/showDevice',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({}),
+            success: function(response) {
+                console.log("获取设备列表响应:", response);
+                // 清空并填充设备下拉列表
+                var select = $("#add_port_device_select");
+                select.empty();
+                response.data.forEach(function(device) {
+                    select.append(new Option(device.deviceInfo.deviceName, device.deviceInfo.deviceName));
+                });
+                // 显示模态框
+                $("#addPortModal").modal('show');
+            },
+            error: function(xhr, status, error) {
+                swal({
+                    title: "错误",
+                    text: "获取设备列表失败",
+                    type: "error"
+                });
+            }
+        });
+    });
+    
+    // 确认添加端口按钮点击事件
+    $("#confirm_add_port").click(function() {
+        var portData = {
+            deviceName: $("#add_port_device_select").val(),
+            portName: $("#new_port_name").val(),
+            ipAddress: $("#new_port_ip").val(),
+            mask: parseInt($("#new_port_mask").val()),
+            arriveSpeed: parseInt($("#new_port_speed").val()),
+            rx: parseInt($("#new_port_rx").val()),
+            tx: parseInt($("#new_port_tx").val())
+        };
+
+        // 验证必填字段
+        if (!portData.deviceName || !portData.portName || !portData.ipAddress) {
+            swal({
+                title: "错误",
+                text: "请填写所有必要信息",
+                type: "error"
+            });
+            return;
+        }
+
+        $.ajax({
+            url: '/devices/addPort',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(portData),
+            success: function(response) {
+                console.log("添加端口响应:", response);
+                if (response.code === 200) {
+                    swal({
+                        title: "添加成功",
+                        text: "端口信息已添加",
+                        type: "success",
+                        timer: 2000
+                    });
+                    $("#addPortModal").modal('hide');
+                    // 刷新页面
+                    location.reload();
+                } else {
+                    swal({
+                        title: "添加失败",
+                        text: response.message || "添加端口信息失败",
+                        type: "error"
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                swal({
+                    title: "错误",
+                    text: "添加端口信息失败，请检查网络连接",
+                    type: "error"
+                });
+            }
+        });
+    });
+
+    // 根据设备类型更新默认端口名称
+    $('#add_port_device_select').change(function() {
+        const deviceName = $(this).val();
+        // 这里可以根据设备名称的规则来设置默认端口名称
+        // 例如：如果设备名称以'S'开头，就是路由器，使用'v6_1'
+        // 如果是其他，就是终端，使用'enp2s0'
+        const portNameInput = $('#new_port_name');
+        if (deviceName && deviceName.startsWith('S')) {
+            portNameInput.val('v6_1');
+        } else {
+            portNameInput.val('enp2s0');
+        }
+    });
+});
+</script>
+
+<!-- 添加删除端口的模态框 -->
+<div id="deletePortModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="deletePortModalLabel">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">×</button>
+                <h4 class="modal-title" id="deletePortModalLabel">删除端口</h4>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="delete_port_device_select" class="control-label">选择设备</label>
+                    <select class="form-control" id="delete_port_device_select">
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="port_select" class="control-label">选择端口</label>
+                    <select class="form-control" id="port_select">
+                        <option value="">请先选择设备</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="confirm_delete_port">确认删除</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加删除端口的JavaScript代码 -->
+<script>
+$(document).ready(function() {
+    // 点击删除端口按钮
+    $("#delete_port").click(function() {
+        console.log("点击删除端口按钮");
+        // 获取设备列表
+        $.ajax({
+            url: '/devices/showDevice',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({}),
+            success: function(response) {
+                console.log("获取设备列表响应:", response);
+                console.log("response类型:", typeof response);
+                console.log("response.data:", response.data);
+                console.log("response.data类型:", typeof response.data);
+                
+                // 清空并填充设备下拉列表
+                var select = $("#delete_port_device_select");
+                console.log("当前select元素:", select);
+                select.empty();
+                console.log("清空后的select元素:", select.html());
+
+                response.data.forEach(function(device, index) {
+                    console.log(`处理第${index + 1}个设备:`, device);
+                    console.log("设备名称:", device.deviceInfo.deviceName);
+                    select.append(new Option(device.deviceInfo.deviceName, device.deviceInfo.deviceName));
+                    console.log("添加后的select内容:", select.html());
+                });
+
+                // 显示模态框
+                console.log("准备显示模态框");
+                $("#deletePortModal").modal('show');
+                console.log("模态框显示后的select内容:", $("#delete_port_device_select").html());
+            },
+            error: function(xhr, status, error) {
+                console.error("获取设备列表失败");
+                console.error("状态:", status);
+                console.error("错误:", error);
+                console.error("响应:", xhr.responseText);
+                swal({
+                    title: "错误",
+                    text: "获取设备列表失败",
+                    type: "error"
+                });
+            }
+        });
+    });
+
+    // 设备选择变化时获取端口信息
+    $("#delete_port_device_select").change(function() {
+        var deviceName = $(this).val();
+        var portSelect = $("#port_select");
+        portSelect.empty();
+        
+        if (!deviceName) {
+            portSelect.append(new Option("请先选择设备", ""));
+            return;
+        }
+
+        $.ajax({
+            url: '/devices/getPort',
+            method: 'GET',
+            data: { deviceName: deviceName },
+            success: function(response) {
+                console.log("获取端口信息响应:", response);
+                if (response.code === 200) {
+                    portSelect.empty();
+                    portSelect.append(new Option("请选择端口", ""));
+                    if (response.data && response.data.data && response.data.data.devicePort) {
+                        response.data.data.devicePort.forEach(function(port) {
+                            portSelect.append(new Option(port.portName, port.portName));
+                        });
+                    } else {
+                        console.log("没有找到端口信息");
+                        swal({
+                            title: "提示",
+                            text: "该设备没有端口信息",
+                            type: "warning"
+                        });
+                    }
+                } else {
+                    swal({
+                        title: "错误",
+                        text: response.message,
+                        type: "error"
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                swal({
+                    title: "错误",
+                    text: "获取端口信息失败",
+                    type: "error"
+                });
+            }
+        });
+    });
+
+    // 确认删除端口按钮点击事件
+    $("#confirm_delete_port").click(function() {
+        var deviceName = $("#delete_port_device_select").val();
+        var portName = $("#port_select").val();
+
+        if (!deviceName || !portName) {
+            swal({
+                title: "错误",
+                text: "请选择设备和端口",
+                type: "error"
+            });
+            return;
+        }
+
+        swal({
+            title: "确定要删除端口吗?",
+            text: `即将删除设备 ${deviceName} 的端口 ${portName}`,
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#DD6B55",
+            confirmButtonText: "确定删除",
+            cancelButtonText: "取消",
+            closeOnConfirm: false
+        }, function(isConfirm) {
+            if (isConfirm) {
+                $.ajax({
+                    url: '/devices/deletePort',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        deviceName: deviceName,
+                        portName: portName
+                    }),
+                    success: function(response) {
+                        console.log("删除端口响应:", response);
+                        if (response.data.data.data.success) {
+                            swal({
+                                title: "删除成功",
+                                text: response.data.data.data.message,
+                                type: "success",
+                                timer: 2000
+                            });
+                            $("#deletePortModal").modal('hide');
+                            // 刷新页面
+                            location.reload();
+                        } else {
+                            swal({
+                                title: "删除失败",
+                                text: response.data.data.data.message,
+                                type: "error"
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        swal({
+                            title: "错误",
+                            text: "删除端口失败，请检查网络连接",
+                            type: "error"
+                        });
+                    }
+                });
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>

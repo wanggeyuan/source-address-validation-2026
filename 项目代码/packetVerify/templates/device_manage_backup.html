@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    {%  load static %}
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static '/plugins/images/favicon.png' %}">
+    <title>源地址验证后台管理</title>
+    <!-- Bootstrap Core CSS -->
+    <link href="{%  static '/bootstrap/dist/css/bootstrap.min.css' %}" rel="stylesheet">
+    <!-- Menu CSS -->
+    <link href="{% static '/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.css' %}" rel="stylesheet">
+    <!-- animation CSS -->
+    <link href="{% static '/css/animate.css' %}" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{% static '/css/style.css' %}" rel="stylesheet">
+    <!-- color CSS -->
+    <link href="{% static '/css/colors/default.css' %}" id="theme" rel="stylesheet">
+    <!--遮罩-->
+    <link href="{% static '/css/busy-load/dist/app.min.css' %}" rel="stylesheet">
+    <!--alerts CSS -->
+    <link href="{% static '/plugins/bower_components/sweetalert/sweetalert.css' %}" rel="stylesheet" type="text/css">
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+</head>
+
+<body class="fix-header">
+<!-- Preloader -->
+<div class="preloader">
+    <svg class="circular" viewBox="25 25 50 50">
+        <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" />
+    </svg>
+</div>
+
+<div id="wrapper">
+    <!-- Topbar header - style you can find in pages.scss -->
+    <div id="TopNavigation"></div>
+
+    <!-- Left Sidebar - style you can find in sidebar.scss  -->
+    <div id="LeftSlidebar"></div>
+
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <div id = "insertdevicemodal" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="insertmyLargeModalLabel" aria-hidden="true" style="display: none;">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                            <h4 class="modal-title" id="insertmyLargeModalLabel"><span >新增设备节点</span></h4> </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label for="insert_ip_address" class="control-label">设备IP地址(示例：10.1.1.1/24)</label>
+                                <input type="text" class="form-control" id="insert_ip_address" pattern="^(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?:\/[0-9]{1,2})?$" title="请输入有效的IP地址，例如：10.1.1.1/24" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_device_name" class="control-label">设备名称(20字内)</label>
+                                <input type="text" class="form-control" id="insert_device_name" maxlength="20">
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_device_about" class="control-label">介绍(50字内)</label>
+                                <textarea class="form-control" id="insert_device_about" maxlength="50"></textarea>
+                            </div>
+                            <button class="btn btn-success waves-effect waves-light" type="button" id="insert_device_button">
+                                <span class="btn-label">
+                                    <i class="fa fa-check"></i>
+                                </span>提交
+                            </button>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger waves-effect text-left" data-dismiss="modal">关闭</button>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+
+             <!-- 编辑表大小的表单 -->
+            <div id = "updatetablesize" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="updatemyLargeModalLabel" aria-hidden="true" style="display: none;">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                            <h4 class="modal-title" id="updatemyLargeModalLabel"><span >编辑表大小</span></h4> </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="update_lab_id">
+                            <div class="form-group">
+                                 <label for="update_table_size" class="control-label">表大小 (介于1和1024之间)</label>
+                                <input type="number" class="form-control" id="update_table_size" min="1" max="1024">
+                            </div>
+                            <button class="btn btn-success waves-effect waves-light" type="button" id="update_table_button">
+                                    <span class="btn-label">
+                                        <i class="fa fa-refresh fa-spin"></i>
+                                    </span>更新
+                            </button>
+                            <!-- 新增的显示更新状态的元素 -->
+                            <div id="update_status_message" style="display:none; margin-top: 20px;" class="alert"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger waves-effect text-left" data-dismiss="modal">关闭</button>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">源地址验证设备节点</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12">
+
+                    <button class="btn btn-success waves-effect waves-light " type="button" id="new_device">
+                                    <span class="btn-label">
+                                        <i class="fa fa-plus"></i>
+                                    </span>新增设备节点
+                    </button>
+                    <button class="btn btn-info waves-effect waves-light" type="button" id="refresh_devices">
+                                <span class="btn-label">
+                                    <i class="fa fa-refresh"></i>
+                                </span> 重新加载设备
+                    </button>
+                    <button class="right-side-toggle waves-effect waves-light btn-info btn-circle pull-right m-l-20"><i class="ti-settings text-white"></i></button>
+
+                </div>
+                <!-- /.col-lg-12 -->
+            </div>
+            <div id="app" class="row" >
+                <div>{{ message }}</div>
+                <div class="col-lg-12 col-sm-12 col-xs-12" v-for="v of devices">
+                    <div class="white-box" id="divwrapper_0" style="position: relative;">
+                        <h3 class="box-title m-b-20">设备ID：{{ v.deviceId }}</h3>
+                        <ul class="nav nav-tabs" role="tablist">
+                            <li class="active" role="presentation">
+                                <a href="#detail0" aria-controls="detail0" role="tab" data-toggle="tab" aria-expanded="true">
+                                    <span class="visible-xs"><i class="ti-home"></i></span><span class="hidden-xs">介绍</span>
+                                </a></li><li role="presentation" class="">
+                            <a id="laba_0" onclick="loadDevice(this)" href="#port0" aria-controls="port0" role="tab" data-toggle="tab" aria-expanded="false">
+                                <span class="visible-xs"><i class="ti-user"></i></span><span class="hidden-xs">端口信息</span></a>
+                        </li>
+                            <li role="presentation" class="">
+                                <a href="#action0" aria-controls="action0" role="tab" data-toggle="tab" aria-expanded="false">
+                                    <span class="visible-xs"><i class="ti-more"></i></span><span class="hidden-xs">操作</span>
+                                </a>
+                            </li>
+                        </ul>
+                        <div class="tab-content">
+                            <div class="tab-pane active" role="tabpanel" id="detail0">
+                                <div class="col-md-12">
+                                    <p>吞吐量：{{ v.deviceInfo.throughput }} pps</p><p>验证速率：{{ v.deviceInfo.verifySpeed }} pps</p><p>平均时延：{{ v.deviceInfo.avgDelay }} ms</p><p>验证开关：</p><p>表利用率：{{ v.deviceInfo.tableUsage }}%</p>
+                                </div><div class="clearfix"></div>
+                            </div>
+                            <div class="tab-pane" role="tabpanel" id="port0">
+                                <button class="btn btn-info waves-effect waves-light m-b-20" id="port0" type="button" onclick="loadDevice(this)"><span class="btn-label"><i class="fa fa-plus"></i></span>刷新</button>
+                                <div class="col-md-12" id="toinsertteacher_0">
+                                    <div class="col-md-3 col-sm-3" v-for="(v, index) in ports">
+                                        <a id="0_0" href="javascript:void(0)" onclick="renderteacher(this)">
+                                            <div class="white-box">
+                                                <div class="row">
+                                                    <div class="col-md-8 col-sm-8">
+                                                        <h3 class="box-title m-b-0">端口：{{ index }}</h3>
+                                                        <p>ipAddress: {{ v.ipAddress }}/p>
+                                                        <p>mask：{{ v.mask }}</p>
+                                                        <p>speed：{{ v.mask }}</p>
+                                                        <p>rx：{{ v.rx }}</p>
+                                                        <p>tx：{{ v.tx }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                <div class="clearfix"></div>
+                                </div>
+                           <div class="tab-pane" role="tabpanel" id="action0"><div class="col-md-12"><button class="btn btn-primary waves-effect waves-light m-r-20" id="edit_lab_0" type="button" onclick="updatelab(this)"><span class="btn-label"><i class="fa fa-edit"></i></span>编辑表大小</button><button class="btn btn-danger waves-effect waves-light" id="verify_set_0" type="button" onclick="verifyset(this)"><span class="btn-label"><i class="fa fa-exchange"></i></span>切换验证开关</button></div>
+                        <div class="clearfix"></div>
+                    </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" id="rowtoinsertlab">
+
+
+                <!--<div class="col-lg-6 col-sm-6 col-xs-12" id="divwrapper_index">
+                    <div class="white-box">
+                        <h3 class="box-title m-b-20">实验室名称</h3>
+
+                        <ul class="nav nav-tabs" role="tablist">
+                            <li role="presentation" class="active"><a href="#detailindex" aria-controls="detailindex" role="tab" data-toggle="tab" aria-expanded="true"><span class="visible-xs"><i class="ti-home"></i></span><span class="hidden-xs">介绍</span></a></li>
+                            <li role="presentation" class=""><a id="laba_index" onclick="loadTeachers(this)"  href="#teacherindex" aria-controls="teacherindex" role="tab" data-toggle="tab" aria-expanded="false"><span class="visible-xs"><i class="ti-user"></i></span> <span class="hidden-xs">老师</span></a></li>
+                            <li role="presentation" class=""><a href="#action_index" aria-controls="action_index" role="tab" data-toggle="tab" aria-expanded="false"><span class="visible-xs"><i class="ti-more"></i></span> <span class="hidden-xs">操作</span></a></li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <div role="tabpanel" class="tab-pane active" id="detailindex">
+                                <div class="col-md-12">
+                                    <p>实验室地址：信息楼</p>
+                                    <p>实验室简介：为信息化而努力啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊</p>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="teacherindex">
+                                <button class="btn btn-info waves-effect waves-light m-b-20" type="button" id="new_teacher_index" onclick="addteachertolab(this)">
+                                    <span class="btn-label">
+                                        <i class="fa fa-plus"></i>
+                                    </span>新增老师
+                                </button>
+                                <div class="col-md-12"  id="toinsertteacher_index">
+
+                                    <div class="col-md-6 col-sm-6">
+                                        <a href="javascript:void(0)" onclick="renderteacher(this)" id="labindex_teacherindex">
+                                        <div class="white-box">
+                                            <div class="row">
+                                                <div class="col-md-4 col-sm-4 text-center">
+                                                    <img src="avatar/male.png" alt="user" class="img-circle img-responsive">
+                                                </div>
+                                                <div class="col-md-8 col-sm-8">
+                                                    <h3 class="box-title m-b-0">华景<span class="label label-info m-l-5">责任老师</span></h3>
+                                                    <p>
+                                                        简介：XXXXXXXXX
+                                                    </p>
+                                                    <p>
+                                                        性别：XXXXXXXXX
+                                                    </p>
+                                                    <p>
+                                                        手机：1781687157
+                                                    </p>
+                                                    <p>
+                                                        邮箱：chwangteng@126.com
+                                                    </p>
+                                                    <p>
+                                                        工号：18020100028
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        </a>
+                                    </div>
+
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="action_index">
+                                <div class="col-md-12">
+                                    <button class="btn btn-primary waves-effect waves-light " type="button" id="edit_lab_index" onclick="updatelab(this)">
+                                    <span class="btn-label">
+                                        <i class="fa fa-edit"></i>
+                                    </span>编辑实验室
+                                    </button>
+                                    <button class="btn btn-danger waves-effect waves-light " type="button" id="delete_lab_index" onclick="deletelab(this)">
+                                    <span class="btn-label">
+                                        <i class="fa fa-trash-o"></i>
+                                    </span>删除实验室
+                                    </button>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>-->
+
+
+            </div>
+            <!-- ============================================================== -->
+            <!-- Right sidebar -->
+            <!-- ============================================================== -->
+            <!-- .right-sidebar -->
+            <div class="right-sidebar">
+                <div class="slimscrollright">
+                    <div class="rpanel-title">更换主题和颜色<span><i class="ti-close right-side-toggle"></i></span> </div>
+                    <div class="r-panel-body">
+                        <ul id="themecolors" class="m-t-20">
+                            <li><b>浅色</b></li>
+                            <li><a href="javascript:void(0)" data-theme="default" class="default-theme">1</a></li>
+                            <li><a href="javascript:void(0)" data-theme="green" class="green-theme">2</a></li>
+                            <li><a href="javascript:void(0)" data-theme="gray" class="yellow-theme">3</a></li>
+                            <li><a href="javascript:void(0)" data-theme="blue" class="blue-theme">4</a></li>
+                            <li><a href="javascript:void(0)" data-theme="purple" class="purple-theme">5</a></li>
+                            <li><a href="javascript:void(0)" data-theme="megna" class="megna-theme">6</a></li>
+                            <li><b>深色</b></li>
+                            <br/>
+                            <li><a href="javascript:void(0)" data-theme="default-dark" class="default-dark-theme">7</a></li>
+                            <li><a href="javascript:void(0)" data-theme="green-dark" class="green-dark-theme">8</a></li>
+                            <li><a href="javascript:void(0)" data-theme="gray-dark" class="yellow-dark-theme">9</a></li>
+                            <li><a href="javascript:void(0)" data-theme="blue-dark" class="blue-dark-theme">10</a></li>
+                            <li><a href="javascript:void(0)" data-theme="purple-dark" class="purple-dark-theme">11</a></li>
+                            <li><a href="javascript:void(0)" data-theme="megna-dark" class="megna-dark-theme working">12</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- ============================================================== -->
+            <!-- End Right sidebar -->
+            <!-- ============================================================== -->
+        </div>
+        <!-- /.container-fluid -->
+
+    </div>
+    <!-- ============================================================== -->
+    <!-- End Page Content -->
+    <!-- ============================================================== -->
+</div>
+
+
+<!-- jQuery -->
+<script src="/static/plugins/bower_components/jquery/dist/jquery.min.js"></script>
+<script src="https://unpkg.com/vue@3"></script>
+<script type="module">
+
+    const { createApp, ref } = Vue
+      createApp({
+        setup() {
+            let message = ref("s");
+          return {
+              message: message,
+              devices: ref([
+    {
+        deviceId: 1,
+        deviceInfo: {
+            throughput: 100,
+            verifySpeed: 66,
+            avgDelay: 0.1,
+            verifyMode: false,
+            tableUsage: 0.12
+        }
+    },
+    {
+        deviceId: 2,
+        deviceInfo: {
+            throughput: 200,
+            verifySpeed: 200,
+            avgDelay: 0.05,
+            verifyMode: true,
+            tableUsage: 0.25
+        }
+    }
+]),
+              ports: []
+          }
+        }
+
+      }).mount('#app')
+</script>
+<script>
+    $(document).ready(function () {
+
+        $(window).paroller();
+
+        $("#LeftSlidebar").load("{% static '/html/LeftSlidebarAdmin.html' %}", function () {
+            <!-- Menu Plugin JavaScript -->
+            $.getScript("{% static '/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.js' %}",function () {
+                <!-- Custom Theme JavaScript -->
+                $.getScript("{% static '/js/custom.min.js' %}");
+            });//<!-- Menu Plugin JavaScript -->
+
+        });
+        $("#TopNavigation").load("/static/html/TopNavigationStudent.html" , function () {
+        });
+    });
+</script>
+<!-- Bootstrap Core JavaScript -->
+<script src=" {% static '/bootstrap/dist/js/bootstrap.min.js' %}"></script>
+<!--slimscroll JavaScript -->
+<script src="{% static '/js/jquery.slimscroll.js' %}"></script>
+<!--Wave Effects -->
+<script src="{% static '/js/waves.js' %}"></script>
+<!--Style Switcher -->
+<script src="{% static '/plugins/bower_components/styleswitcher/jQuery.style.switcher.js' %}"></script>
+<!-- Sweet-Alert  -->
+<script src="{% static '/plugins/bower_components/sweetalert/sweetalert.min.js' %}"></script>
+<script src="{% static '/plugins/bower_components/sweetalert/jquery.sweet-alert.custom.js' %}"></script>
+<!--遮罩插件-->
+<script src="/static/js/busy-load/dist/app.min.js"></script>
+<script src="/static/paroller/jquery.paroller.min.js"></script>
+
+<!-- 逻辑代码 -->
+<script>
+    var externallabresponse;
+    var verify_mode=false;
+
+    //编辑表大小 --> 后续更改成结构
+    function tablesize(inparam){
+        $("#updatetablesize").modal(); //打开模态窗口
+
+        // 绑定更新按钮的点击事件
+        $("#update_table_button").off('click').on('click', function() {
+            //使用静态
+            swal({
+                title: "提交成功",
+                text: "设备的表大小已更新",
+                icon: "success",
+                button: false, // 修改此处以确保显示“OK”按钮
+                timer: 2000
+            })
+            $("#updatetablesize").modal('hide');  // 关闭模态窗口
+
+            /*
+             var newSize = $("#update_table_size").val();  // 获取用户输入的新大小
+             $.ajax({
+                url: 'url',  // 服务器端的更新URL
+                type: 'POST',
+                data: { size: newSize },
+                success: function(response) {
+                    // 假设response是服务器返回的数据，根据你的需要处理
+                    if (response.success) {
+                        // 显示成功消息
+                        $("#update_status_message").text("更新成功！").removeClass('alert-danger').addClass('alert-success').show();
+                    } else {
+                        // 显示错误消息
+                        $("#update_status_message").text("更新失败，请重试。").removeClass('alert-success').addClass('alert-danger').show();
+                    }
+                },
+                error: function() {
+                    // 处理网络或其他错误
+                    $("#update_status_message").text("网络错误，更新未成功！").removeClass('alert-success').addClass('alert-danger').show();
+                }
+            });*/
+        });
+    }
+
+    //切换验证开关
+    function verifyset(inparam) {
+        //console.log(verify_mode);
+        swal({
+            title: "确定切换验证状态吗?",
+            text: `当前验证开关状态：`+(verify_mode === true ? "开" : "关"),
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#DD6B55",
+            confirmButtonText: (verify_mode === true ? "关闭" : "开启"),
+            cancelButtonText:"取消",
+            closeOnConfirm: false
+        }, function(){
+
+            var todeleteid = $(inparam).attr("id")
+            var arrayindex =  parseInt(todeleteid.substring(todeleteid.lastIndexOf("_")+1)) //获取到实际的index
+            var idindatabase = externallabresponse.data[arrayindex].id;
+            var maskid = "divwrapper_"+arrayindex;
+
+            $("#"+maskid).busyLoad("show", {
+                text: "切换中 ...",
+                animation: "fade",
+                background: "rgba(0, 0, 0, 0.86)",
+                spinner: "cube-grid"
+            });
+
+            //发送请求
+            $.ajax({
+                type: "POST",
+                url: "/devices/verifySet",
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    id:idindatabase
+                })
+            }).always(function () {
+                //隐藏加载中遮罩
+                $("#"+maskid).busyLoad("hide");
+
+            }).done(function (response) {
+
+                if (response.code === 200) {
+                    swal({
+                        title: "切换成功",
+                        text: response.message,
+                        type: "success",
+                        timer: 1000,
+                    })
+                    verify_mode = response.data;
+                    location.reload()
+
+                }else {
+                    swal({
+                        title: "切换失败",
+                        text: response.message,
+                        type: "error",
+                        timer: 1000,
+                        showConfirmButton: false
+                    })
+                }
+
+            }).fail(function () {
+                swal({
+                    title: "通信失败",
+                    text: "请检查网络",
+                    type: "error",
+                    showConfirmButton: true,
+                    confirmButtonText: "确定",
+                })
+            })
+        });
+    }
+
+    //加载设备
+    function loadDevice(inparam) {
+        var toloadid = $(inparam).attr("id");
+        var arrayindex = parseInt(toloadid.substring(toloadid.lastIndexOf("_") + 1)); // 获取实际的索引
+        var divnameid = "toinsertteacher_" + arrayindex;
+        var masknameid = "divwrapper_" + arrayindex;
+
+        // 显示加载中遮罩
+        $("#" + masknameid).busyLoad("show", {
+            text: "获取中 ...",
+            animation: "fade",
+            background: "rgba(0, 0, 0, 0.86)",
+            spinner: "cube-grid"
+        });
+
+        // 发送请求
+        $.ajax({
+            type: "POST",
+            url: "/devices/getPort",
+            dataType: "json",
+            contentType: "application/json",
+            data: JSON.stringify({})  // 不包含额外参数
+        }).always(function () {
+            // 隐藏加载中遮罩
+            $("#" + masknameid).busyLoad("hide");
+        }).done(function (response) {
+            if (response.code === 200) {
+                externallabresponse.data[arrayindex].teachers = response;  // 安全地更新数据
+                $("#" + divnameid).empty();
+
+                if (!response.data || response.data.devicePort.length === 0) {
+                    $("#" + divnameid).append("没有端口");
+                    return;
+                }
+                // 遍历并显示每个端口的详细信息
+                $.each(response.data.devicePort, function(index, port) {
+                    $("#" + divnameid).append(
+                        $("<div>").addClass("col-md-3 col-sm-3").append(
+                            $("<div>").addClass("white-box").append(
+                                $("<div>").addClass("row").append(
+                                    $("<div>").addClass("col-md-8 col-sm-8").append(
+                                        $("<h3>").addClass("box-title m-b-0").text("端口：" + index)
+                                    ).append(
+                                        $("<p>").text("IP地址：" + port.ipAddress)
+                                    ).append(
+                                        $("<p>").text("掩码：" + port.mask)
+                                    ).append(
+                                        $("<p>").text("速率：" + port.arriveSpeed)
+                                    ).append(
+                                        $("<p>").text("接收：" + port.rx)
+                                    ).append(
+                                        $("<p>").text("发送：" + port.tx)
+                                    )
+                                )
+                            )
+                        )
+                    );
+                });
+            } else {
+                swal({
+                    title: "获取端口信息失败",
+                    text: response.message,
+                    type: "error",
+                    timer: 1000,
+                    showConfirmButton: false
+                });
+            }
+        }).fail(function () {
+            swal({
+                title: "通信失败",
+                text: "请检查网络",
+                type: "error",
+                showConfirmButton: true,
+                confirmButtonText: "确定",
+            });
+        });
+    }
+
+    $(document).ready(function () {
+        // 刷新当前页面
+        $("#refresh_devices").click(function() {
+            location.reload();
+        });
+
+        //新增设备节点
+        $("#new_device").click(function () {
+            $("#insert_ip_address").val("")
+            $("#insert_device_name").val("")
+            $("#insert_device_about").val("")
+
+            $("#insertdevicemodal").modal()  //这里有bug, 打开会导致其他按钮失效
+        })
+
+        // 新增设备节点 ---不确定先模拟(后续功能需要更换成接口)
+        $("#insert_device_button").click(function () {
+            var ipAddress = document.getElementById("insert_ip_address").value;
+            var deviceName = document.getElementById("insert_device_name").value;
+            var deviceAbout = document.getElementById("insert_device_about").value;
+
+            var ipRegex = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?:\/[0-9]{1,2})?$/;
+            if (!ipRegex.test(ipAddress)) {
+                alert("请输入有效的IP地址，例如：10.1.1.1/24");
+                return false;
+            }
+            if (deviceName.length > 20) {
+                alert("设备名称不能超过20字");
+                return false;
+            }
+            if (deviceAbout.length > 50) {
+                alert("介绍不能超过50字");
+                return false;
+            }
+            //使用静态
+            swal({
+                title: "提交成功",
+                text: "您的设备信息已更新",
+                icon: "success",
+                button: false, // 修改此处以确保显示“OK”按钮
+                timer: 2000
+            })
+            $("#insertdevicemodal").modal('hide');  // 关闭模态窗口
+        })
+
+        //打开就加载所有设备列表
+        $("#page-wrapper").busyLoad("show", {
+            text: "加载中 ...",
+            animation: "fade",
+            background: "rgba(0, 0, 0, 0.86)",
+            spinner: "cube-grid"
+        });
+
+        //发送请求
+        $.ajax({
+            type: "POST",
+            url: "/devices/showDevice",
+            dataType: "json",
+            contentType: "application/json",
+            data: JSON.stringify({})
+        }).always(function () {
+            //隐藏加载中遮罩
+            $("#page-wrapper").busyLoad("hide");
+
+        }).done(function (response) {
+            if (response.code === 200) {
+                externallabresponse = response
+                if (response.data == null || response.data.length == 0) {
+                    $("#rowtoinsertlab").append(
+                        "没有设备"
+                    )
+                    return
+                }
+
+                for (var i = 0; i < response.data.length; i++) {
+                    if (i===0){
+                        verify_mode = response.data[i].deviceInfo.verifyMode
+                    }
+
+                    $("#rowtoinsertlab").append(
+
+                        $("<div>").addClass("col-lg-12 col-sm-12 col-xs-12").append(
+                        $("<div>").addClass("white-box").attr("id","divwrapper_"+i).append(
+                            $("<h3>").addClass("box-title m-b-20").append(
+                                "设备ID：" + response.data[i].deviceId
+                            )
+                        ).append(
+                            $("<ul>").addClass("nav nav-tabs").attr("role","tablist").append(
+                                $("<li>").addClass("active").attr("role","presentation").append(
+                                    $("<a>").attr("href","#detail"+i).attr("aria-controls","detail"+i).attr("role","tab").attr("data-toggle","tab").attr("aria-expanded","true").append(
+                                        $("<span>").addClass("visible-xs").append(
+                                            $("<i>").addClass("ti-home")
+                                        )
+                                    ).append(
+                                        $("<span>").addClass("hidden-xs").append(
+                                            "介绍"
+                                        )
+                                    )
+                                )
+                            ).append(
+                                $("<li>").addClass("").attr("role","presentation").append(
+                                    $("<a>").attr("id","laba_"+i).attr("onClick","loadDevice(this)").attr("href","#port"+i).attr("aria-controls","port"+i).attr("role","tab").attr("data-toggle","tab").attr("aria-expanded","false").append(
+                                        $("<span>").addClass("visible-xs").append(
+                                            $("<i>").addClass("ti-user")
+                                        )
+                                    ).append(
+                                        $("<span>").addClass("hidden-xs").append(
+                                            "端口信息"
+                                        )
+                                    )
+                                )
+                            ).append(
+                                $("<li>").addClass("").attr("role","presentation").append(
+                                    $("<a>").attr("href","#action"+i).attr("aria-controls","action"+i).attr("role","tab").attr("data-toggle","tab").attr("aria-expanded","false").append(
+                                        $("<span>").addClass("visible-xs").append(
+                                            $("<i>").addClass("ti-more")
+                                        )
+                                    ).append(
+                                        $("<span>").addClass("hidden-xs").append(
+                                            "操作"
+                                        )
+                                    )
+                                )
+                            )
+                        ).append(
+                            $("<div>").addClass("tab-content").append(
+                                $("<div>").addClass("tab-pane active").attr("role","tabpanel").attr("id","detail"+i).append(
+                                    $("<div>").addClass("col-md-12").append(
+                                        $("<p>").append(
+                                            "吞吐量："+response.data[i].deviceInfo.throughput + " pps"
+                                        )
+                                    ).append(
+                                        $("<p>").append(
+                                            "验证速率："+response.data[i].deviceInfo.verifySpeed + " pps"
+                                        )
+                                    ).append(
+                                        $("<p>").append(
+                                            "平均时延："+response.data[i].deviceInfo.avgDelay + " ms"
+                                        )
+                                    ).append(
+                                        $("<p>").append(
+                                            "验证开关：" + (response.data[i].deviceInfo.verifyMode === true ? "开" : "关")
+                                        )
+                                    ).append(
+                                        $("<p>").append(
+                                            "表利用率：" + +response.data[i].deviceInfo.tableUsage*100 + "%"
+                                        )
+                                    )
+
+                                ).append(
+                                    $("<div>").addClass("clearfix")
+                                )
+                            ).append(
+                                $("<div>").addClass("tab-pane").attr("role","tabpanel").attr("id","port"+i).append(
+                                    $("<div>").addClass("col-md-12").attr("id","toinsertteacher_"+i)
+                                ).append(
+                                    $("<div>").addClass("clearfix")
+                                )
+                            ).append(
+                                $("<div>").addClass("tab-pane").attr("role","tabpanel").attr("id","action"+i).append(
+                                    $("<div>").addClass("col-md-12").append(
+                                        $("<button>").addClass("btn btn-primary waves-effect waves-light m-r-20").attr("id","edit_lab_"+i).attr("type","button").attr("onClick","tablesize(this)").append(
+                                            $("<span>").addClass("btn-label").append(
+                                                $("<i>").addClass("fa fa-edit")
+                                            )
+                                        ).append(
+                                            "编辑表大小"
+                                        )
+                                    ).append(
+                                        $("<button>").addClass("btn btn-danger waves-effect waves-light").attr("id","verify_set_"+i).attr("type","button").attr("onClick","verifyset(this)").append(
+                                            $("<span>").addClass("btn-label").append(
+                                                $("<i>").addClass("fa fa-exchange")
+                                            )
+                                        ).append(
+                                            "切换验证开关"
+                                        )
+                                    )
+                                ).append(
+                                    $("<div>").addClass("clearfix")
+                                )
+                            )
+                        )
+                        )
+                    )
+
+                }
+            } else {
+                swal({
+                    title: "获取设备节点失败",
+                    text: response.message,
+                    type: "error",
+                    timer: 1000,
+                    showConfirmButton: false
+                })
+            }
+        }).fail(function () {
+            swal({
+                title: "通信失败",
+                text: "请检查网络",
+                type: "error",
+                showConfirmButton: true,
+                confirmButtonText: "确定",
+            })
+        })
+    })
+
+</script>
+</body>
+
+</html>

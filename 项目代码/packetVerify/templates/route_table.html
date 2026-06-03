@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    {%  load static %}
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static '/plugins/images/favicon.png' %}">
+    <title>源地址验证后台管理</title>
+    <!-- Bootstrap Core CSS -->
+    <link href="{%  static '/bootstrap/dist/css/bootstrap.min.css' %}" rel="stylesheet">
+    <!-- Menu CSS -->
+    <link href="{% static '/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.css' %}" rel="stylesheet">
+    <!-- animation CSS -->
+    <link href="{% static '/css/animate.css' %}" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{% static '/css/style.css' %}" rel="stylesheet">
+    <!-- color CSS -->
+    <link href="{% static '/css/colors/default.css' %}" id="theme" rel="stylesheet">
+    <!--遮罩-->
+    <link href="{% static '/css/busy-load/dist/app.min.css' %}" rel="stylesheet">
+    <!--alerts CSS -->
+    <link href="{% static '/plugins/bower_components/sweetalert/sweetalert.css' %}" rel="stylesheet" type="text/css">
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+    <style>
+        .my-swal {
+            width: 600px !important;
+        }
+        .swal2-select {
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .swal2-select:focus {
+            outline: none;
+            border-color: #3085d6;
+        }
+        .segment-route-info {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+        
+        .segment-route-info h4 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .segment-route-info ul {
+            margin-left: 20px;
+        }
+        
+        .segment-route-info li {
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .generated-paths-panel {
+            display: none;
+            margin: 0 0 20px 0;
+            padding: 18px 22px;
+            background: #fff;
+            border-left: 4px solid #41b3f9;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        }
+
+        .generated-paths-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .generated-paths-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .generated-paths-meta {
+            margin-left: 10px;
+            font-size: 13px;
+            font-weight: 400;
+            color: #888;
+        }
+
+        .generated-paths-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .generated-paths-list li {
+            display: flex;
+            align-items: baseline;
+            padding: 8px 0;
+            border-top: 1px solid #f0f3f5;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .generated-paths-list li:first-child {
+            border-top: 0;
+        }
+
+        .generated-path-pair {
+            min-width: 80px;
+            margin-right: 16px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .generated-path-value {
+            flex: 1;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body class="fix-header">
+<!-- Preloader -->
+<div class="preloader">
+    <svg class="circular" viewBox="25 25 50 50">
+        <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" />
+    </svg>
+</div>
+<div class="preloader">
+    <svg class="circular" viewBox="25 25 50 50">
+        <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" />
+    </svg>
+</div>
+<div id="waitingModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body">
+                <p>请等待... 正在生成验证表</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="wrapper">
+    <!-- Topbar header - style you can find in pages.scss -->
+    <div id="TopNavigation"></div>
+
+    <!-- Left Sidebar - style you can find in sidebar.scss  -->
+    <div id="LeftSlidebar"></div>
+
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <div id="insertdevicemodal" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="insertmyLargeModalLabel" aria-hidden="true" style="display: none;">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                            <h4 class="modal-title" id="insertmyLargeModalLabel"><span>新增设备节点</span></h4>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label for="insert_ip_address" class="control-label">设备IP地址(示例：10.1.1.1/24)</label>
+                                <input type="text" class="form-control" id="insert_ip_address" pattern="^(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?:\/[0-9]{1,2})?$" title="请输入有效的IP地址，例如：10.1.1.1/24" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_device_name" class="control-label">设备名称(20字内)</label>
+                                <input type="text" class="form-control" id="insert_device_name" maxlength="20">
+                            </div>
+                            <div class="form-group">
+                                <label for="insert_device_about" class="control-label">介绍(50字内)</label>
+                                <textarea class="form-control" id="insert_device_about" maxlength="50"></textarea>
+                            </div>
+                            <button class="btn btn-success waves-effect waves-light" type="button" id="insert_device_button">
+                                <span class="btn-label">
+                                    <i class="fa fa-check"></i>提交
+                                </span>
+                            </button>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger waves-effect text-left" data-dismiss="modal">关闭</button>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+            
+            <!-- 编辑表大小的表单 -->
+            <div id="updatetablesize" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="updatemyLargeModalLabel" aria-hidden="true" style="display: none;">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                            <h4 class="modal-title" id="updatemyLargeModalLabel"><span>编辑表大小</span></h4>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="update_lab_id">
+                            <div class="form-group">
+                                <label for="update_table_size" class="control-label">表大小 (介于1和1024之间)</label>
+                                <input type="number" class="form-control" id="update_table_size" min="1" max="1024">
+                            </div>
+                            <button class="btn btn-success waves-effect waves-light" type="button" id="update_table_button">
+                                <span class="btn-label">
+                                    <i class="fa fa-refresh fa-spin"></i>
+                                </span>更新
+                            </button>
+                            <!-- 新增的显示更新状态的元素 -->
+                            <div id="update_status_message" style="display:none; margin-top: 20px;" class="alert"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger waves-effect text-left" data-dismiss="modal">关闭</button>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="page-title">源地址验证路由表</div>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12" style="display: flex; align-items: center;">
+                    <div style="text-align: center; margin-right: 100px;">
+                        <div style="display: inline-flex; align-items: center;">
+                            <div style="width: 120px; display: inline-block;">
+                                <select class="form-control" id="sender">
+                                    <option value="">发送端</option>
+                                    <option value="A">终端 A</option>
+                                    <option value="B">终端 B</option>
+                                    <option value="C">终端 C</option>
+                                    <option value="D">终端 D</option>
+                                </select>
+                            </div>
+                            <div style="width: 120px; display: inline-block; margin-left: 10px;">
+                                <select class="form-control" id="receiver">
+                                    <option value="">接收端</option>
+                                    <option value="A">终端 A</option>
+                                    <option value="B">终端 B</option>
+                                    <option value="C">终端 C</option>
+                                    <option value="D">终端 D</option>
+                                </select>
+                            </div>
+                            <div style="width:200px; display: inline-block; margin-left: 10px;">
+                                <input type="text" class="form-control" id="path" placeholder="输入格式：1 2 (S1->S2)">
+                            </div>
+                            <div style="margin-left: 10px;">
+                                <button class="btn btn-info waves-effect waves-light" type="button" id="show_route_table">
+                                    <span class="btn-label">
+                                        <i class="fa fa-random"></i>
+                                    </span>
+                                    分段路由路径生成
+                                </button>
+                                <!-- <button class="btn btn-info waves-effect waves-light" type="button" id="generate_random_path" style="margin-left: 10px;">
+                                    <span class="btn-label">
+                                        <i class="fa fa-random"></i>
+                                    </span>
+                                    随机生成路径
+                                </button> -->
+                                <button class="btn btn-info waves-effect waves-light" type="button" id="generate_all_paths" style="margin-left: 10px;">
+                                    <span class="btn-label">
+                                        <i class="fa fa-random"></i>
+                                    </span>
+                                    随机生成所有路径
+                                </button>
+                                <!-- 新增优先级路由器下拉框 -->
+                                <div style="display: inline-flex; align-items: center; margin-left: 10px;">
+                                    <label style="margin-right: 8px; margin-bottom: 0; white-space: nowrap;">优先级:</label>
+                                    <select class="form-control" id="priority_router" style="width: 80px;">
+                                        <option value="">无</option>
+                                        <option value="S1">S1</option>
+                                        <option value="S2">S2</option>
+                                        <option value="S3">S3</option>
+                                        <option value="S4">S4</option>
+                                        <option value="S5">S5</option>
+                                    </select>
+                                </div>
+                                <!-- <button class="btn btn-info waves-effect waves-light" type="button" id="show_topo" style="margin-left: 10px;" disabled>
+                                    <span class="btn-label">
+                                        <i class="fa fa-sitemap"></i>
+                                    </span>
+                                    显示拓扑
+                                </button> -->
+                                <!-- 修改动态生成按钮区域，调整输入框宽度 -->
+                                <div style="display: inline-flex; align-items: center; margin-left: 10px;">
+                                    <button class="btn btn-info waves-effect waves-light" type="button" id="dynamic_generate_paths">
+                                        <span class="btn-label">
+                                            <i class="fa fa-refresh"></i>
+                                        </span>
+                                        动态生成
+                                    </button>
+                                    <div style="display: inline-flex; align-items: center; margin-left: 8px; position: relative;">
+                                        <input type="number" class="form-control" id="dynamic_frequency" 
+                                               placeholder="频率" min="1" max="60" value="10" 
+                                               style="width: 100px; padding-right: 30px;">
+                                        <span style="position: absolute; right: 8px; color: #666; pointer-events: none;">秒</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="generated-paths-panel" class="generated-paths-panel">
+                <div class="generated-paths-header">
+                    <h3 class="generated-paths-title">
+                        当前生成路径
+                        <span id="generated-paths-meta" class="generated-paths-meta"></span>
+                    </h3>
+                    <button id="clear-generated-paths" type="button" class="btn btn-default btn-outline btn-sm">清空</button>
+                </div>
+                <ul id="generated-paths-list" class="generated-paths-list"></ul>
+            </div>
+            {% verbatim %}
+            <div id="app" class="row">
+                <div class="col-lg-12 col-sm-12 col-xs-12" v-for="(v, index) of devices">
+                    <template v-if="v.deviceInfo.deviceType === 'router'">
+                        <div class="white-box" :id="'divwrapper_' + index" style="position: relative;">
+                            <div style="display: flex">
+                                <h3 class="box-title m-b-20" style="flex: 1">设备名称：{{ v.deviceInfo.deviceName }}</h3>
+                            </div>
+                            <div>
+                                <!-- 注释掉数据库中的路由表部分
+                                <div style="margin-top: 24px; margin-bottom: 32px; border-block-start: 1px solid rgba(5, 5, 5, 0.06)"></div>
+                                <h3 class="box-title m-b-1" style="flex: 10%;">数据库中的路由表</h3>
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">接口</th>
+                                            <th scope="col">目标</th>
+                                            <th scope="col">网关</th>
+                                            <th scope="col">度量值</th>
+                                            <th scope="col">表</th>
+                                            <th scope="col">说明</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(rib, index) in ribData.filter(r => r.deviceName === v.deviceInfo.deviceName)" :key="index">
+                                            <td>{{ rib.interface }}</td>
+                                            <td>{{ rib.target }}</td>
+                                            <td>{{ rib.gateway }}</td>
+                                            <td>{{ rib.metric }}</td>
+                                            <td>{{ rib.table }}</td>
+                                            <td>{{ rib.description }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                -->
+                                <!-- 路径转换后的路由表 -->
+                                <h3 class="box-title m-b-1" style="flex: 10%;">根据路径转换后的验证路由表</h3>
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">入接口</th>
+                                            <th scope="col">入实际接口名</th>
+                                            <th scope="col">出接口</th>
+                                            <th scope="col">出实际接口名</th>
+                                            <th scope="col">源地址</th>
+                                            <th scope="col">目标</th>
+                                            <th scope="col">网关</th>
+                                            <th scope="col">度量值</th>
+                                            <th scope="col">表</th>
+                                            <th scope="col">说明</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="pathRouteData.filter(r => r.deviceName === v.deviceInfo.deviceName).length > 0">
+                                            <tr v-for="route in pathRouteData.filter(r => r.deviceName === v.deviceInfo.deviceName)" :key="route.out_interface">
+                                                <td>{{ route.in_interface }}</td>
+                                                <td>{{ getPhysicalInterfaceName(route.deviceName, route.in_interface) }}</td>
+                                                <td>{{ route.out_interface }}</td>
+                                                <td>{{ getPhysicalInterfaceName(route.deviceName, route.out_interface) }}</td>
+                                                <td>{{ route.source_network }}</td>
+                                                <td>{{ route.target }}</td>
+                                                <td>{{ route.gateway }}</td>
+                                                <td>{{ route.metric }}</td>
+                                                <td>{{ route.table }}</td>
+                                                <td>{{ route.description }}</td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr>
+                                                <td colspan="10" style="text-align: center;">无</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            {% endverbatim %}
+            <div class="row" id="rowtoinsertlab"></div>
+            <!-- ============================================================== -->
+            <!-- Right sidebar -->
+            <!-- ============================================================== -->
+            <!-- .right-sidebar -->
+            <div class="right-sidebar">
+                <div class="slimscrollright">
+                    <div class="rpanel-title">更换主题和颜色<span><i class="ti-close right-side-toggle"></i></span> </div>
+                    <div class="r-panel-body">
+                        <ul id="themecolors" class="m-t-20">
+                            <li><b>浅色</b></li>
+                            <li><a href="javascript:void(0)" data-theme="default" class="default-theme">1</a></li>
+                            <li><a href="javascript:void(0)" data-theme="green" class="green-theme">2</a></li>
+                            <li><a href="javascript:void(0)" data-theme="gray" class="yellow-theme">3</a></li>
+                            <li><a href="javascript:void(0)" data-theme="blue" class="blue-theme">4</a></li>
+                            <li><a href="javascript:void(0)" data-theme="purple" class="purple-theme">5</a></li>
+                            <li><a href="javascript:void(0)" data-theme="megna" class="megna-theme">6</a></li>
+                            <li><b>深色</b></li>
+                            <br/>
+                            <li><a href="javascript:void(0)" data-theme="default-dark" class="default-dark-theme">7</a></li>
+                            <li><a href="javascript:void(0)" data-theme="green-dark" class="green-dark-theme">8</a></li>
+                            <li><a href="javascript:void(0)" data-theme="gray-dark" class="yellow-dark-theme">9</a></li>
+                            <li><a href="javascript:void(0)" data-theme="blue-dark" class="blue-dark-theme">10</a></li>
+                            <li><a href="javascript:void(0)" data-theme="purple-dark" class="purple-dark-theme">11</a></li>
+                            <li><a href="javascript:void(0)" data-theme="megna-dark" class="megna-dark-theme working">12</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- ============================================================== -->
+            <!-- End Right sidebar -->
+            <!-- ============================================================== -->
+        </div>
+        <!-- /.container-fluid -->
+
+    </div>
+    <!-- ============================================================== -->
+    <!-- End Page Content -->
+    <!-- ============================================================== -->
+</div>
+
+<!-- jQuery -->
+<script src="/static/plugins/bower_components/jquery/dist/jquery.min.js"></script>
+<script src="https://unpkg.com/vue@3"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script type="module">
+    const { createApp, ref, watch } = Vue;
+
+    const app = createApp({
+        setup() {
+            let devices = ref([]);
+            let devicePorts = ref({});
+            let showVerifyTable = ref(false);
+            let pathRouteData = ref([]);
+            const physicalInterfaceMap = {
+                S1: {
+                    v6_1: 'eth5',
+                    v6_3: 'eth3',
+                    v6_4: 'eth2'
+                },
+                S2: {
+                    v6_1: 'eth5',
+                    v6_2: 'eth2'
+                },
+                S3: {
+                    v6_1: 'eth5',
+                    v6_2: 'eth2',
+                    v6_3: 'eth3'
+                },
+                S4: {
+                    v6_1: 'eth4',
+                    v6_2: 'eth2',
+                    v6_3: 'eth3',
+                    v6_4: 'eth1'
+                },
+                S5: {
+                    v6_1: 'gre1',
+                    v6_2: 'eth2',
+                    v6_3: 'eth3',
+                    v6_4: 'eth1'
+                }
+            };
+            
+            // 添加 watch 监视数据变化
+            watch(pathRouteData, (newValue) => {
+                console.log('pathRouteData changed:', newValue);
+            });
+
+            const toggleVerifyTable = () => {
+                showVerifyTable.value = !showVerifyTable.value;
+                if (!showVerifyTable.value) {
+                    showVerifyTable.value = false;
+                }
+            };
+
+            // 修改updateRouteTables方法
+            const updateRouteTables = (routeData, isIncremental = false) => {
+                if (isIncremental && pathRouteData.value.length > 0) {
+                    // 增量更新：先删除新路径上设备的旧路由表项
+                    const affectedDevices = new Set(routeData.map(route => route.deviceName));
+                    pathRouteData.value = pathRouteData.value.filter(route => 
+                        !affectedDevices.has(route.deviceName)
+                    );
+                    // 添加新的路由表项
+                    pathRouteData.value = [...pathRouteData.value, ...routeData];
+                } else {
+                    // 全量替换
+                    pathRouteData.value = routeData;
+                }
+                console.log('更新后的路由表数据:', pathRouteData.value);
+            };
+
+            const getPhysicalInterfaceName = (deviceName, logicalInterface) => {
+                if (!deviceName || !logicalInterface) {
+                    return '-';
+                }
+
+                if (logicalInterface === '任意') {
+                    return '任意';
+                }
+
+                const deviceMap = physicalInterfaceMap[deviceName];
+                if (!deviceMap) {
+                    return '未配置';
+                }
+
+                return deviceMap[logicalInterface] || '未配置';
+            };
+
+            return {
+                devices,
+                devicePorts,
+                // ribData,  // 注释掉 ribData
+                pathRouteData,
+                showVerifyTable,
+                toggleVerifyTable,
+                updateRouteTables,
+                getPhysicalInterfaceName,
+                verifyset(deviceIndex) {
+                    let verifyMode = devices.value[deviceIndex].deviceInfo.verifyMode;
+
+                    swal({
+                        title: "确定切换验证状态吗?",
+                        text: `当前验证开关状态：` + (verifyMode ? "开" : "关"),
+                        type: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#DD6B55",
+                        confirmButtonText: verifyMode ? "关闭" : "开启",
+                        cancelButtonText: "取消",
+                        closeOnConfirm: false
+                    }, function() {
+                        var arrayindex = deviceIndex; // 获取到实际的index
+                        var idindatabase = devices.value[deviceIndex].deviceId;
+                        var maskid = "divwrapper_" + arrayindex;
+
+                        $("#" + maskid).busyLoad("show", {
+                            text: "切换中 ...",
+                            animation: "fade",
+                            background: "rgba(0, 0, 0, 0.86)",
+                            spinner: "cube-grid"
+                        });
+
+                        // 发送请求
+                        $.ajax({
+                            type: "POST",
+                            url: "/devices/verifySet",
+                            dataType: "json",
+                            contentType: "application/json",
+                            data: JSON.stringify({
+                                id: idindatabase
+                            })
+                        }).always(function() {
+                            $("#" + maskid).busyLoad("hide");
+                        }).done(function(response) {
+                            if (response.code === 200) {
+                                swal({
+                                    title: "切换成功",
+                                    text: response.message,
+                                    type: "success",
+                                    timer: 1000,
+                                });
+                                devices.value[deviceIndex].deviceInfo.verifyMode = !verifyMode;
+                                if (!devices.value[deviceIndex].deviceInfo.verifyMode) {
+                                    showVerifyTable.value = false;
+                                }
+                            } else {
+                                swal({
+                                    title: "切换失败",
+                                    text: response.message,
+                                    type: "error",
+                                    timer: 1000,
+                                    showConfirmButton: false
+                                });
+                            }
+                        }).fail(function() {
+                            swal({
+                                title: "通信失败",
+                                text: "请检查网络",
+                                type: "error",
+                                showConfirmButton: true,
+                                confirmButtonText: "确定",
+                            });
+                        });
+                    });
+                },
+
+                modifyIpAddress(ipAddress, deviceIndex, ruleIndex) {
+                    return ipAddress;
+                }
+            };
+        },
+
+        mounted() {
+            var that = this;
+            console.log("mounted 开始执行");
+            
+            // 获取设备列表
+            $.ajax({
+                type: "POST",
+                url: "/devices/showDevice",
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify({})
+            }).always(function() {
+                console.log("隐藏加载动画");
+                $("#page-wrapper").busyLoad("hide");
+            }).done(function(response) {
+                console.log("设备列表响应:", response);
+                if (response.code === 200) {
+                    if (!response.data || response.data.length === 0) {
+                        console.log("没有找到设备");
+                        $("#rowtoinsertlab").append("没有设备");
+                        return;
+                    }
+                    console.log("设置设备列表数据");
+                    that.devices = response.data;
+                    console.log("设备列表数据:", that.devices);
+                    
+                    // 注释掉获取 RIB 数据的 AJAX 请求
+                    // 获取 RIB 数据
+                    $.ajax({
+                        type: "POST",
+                        url: "/controller/showRibInfo",  // 新增的 URL
+                        dataType: "json",
+                        contentType: "application/json",
+                        data: JSON.stringify({})
+                    }).done(function(ribResponse) {
+                        console.log("RIB 数据响应:", ribResponse);
+                        if (ribResponse.code === 200) {
+                            console.log("RIB响应成功,开始处理数据");
+                            // 处理 RIB 数据，确保 deviceName 对应
+                            ribResponse.data.forEach(rib => {
+                                console.log("处理RIB数据:", rib);
+                                const device = that.devices.find(device => device.deviceInfo.deviceName === rib.deviceName);
+                                console.log("找到对应设备:", device);
+                                if (device) {
+                                    rib.deviceInfo = device.deviceInfo;  // 将设备信息嵌入 RIB 数据
+                                    console.log("已将设备信息嵌入RIB数据:", rib);
+                                }
+                            });
+                            that.ribData = ribResponse.data;  // 存储 RIB 数据
+                            console.log("RIB数据处理完成:", that.ribData);
+                        } else {
+                            console.error("获取 RIB 数据失败:", ribResponse.message);
+                            swal({
+                                title: "获取 RIB 数据失败",
+                                text: ribResponse.message,
+                                type: "error",
+                                timer: 1000,
+                                showConfirmButton: false
+                            });
+                        }
+                    });
+                } else {
+                    console.error("获取设备节点失败:", response.message);
+                    swal({
+                        title: "获取设备节点失败",
+                        text: response.message, 
+                        type: "error",
+                        timer: 1000,
+                        showConfirmButton: false
+                    });
+                }
+            }).fail(function(xhr, status, error) {
+                console.error("获取设备列表请求失败:", error);
+                console.error("状态:", status);
+                swal({
+                    title: "通信失败",
+                    text: "请检查网络",
+                    type: "error",
+                    showConfirmButton: true,
+                    confirmButtonText: "确定",
+                });
+            });
+        }
+    });
+
+    // 保存 Vue 实例的引用
+    const vm = app.mount('#app');
+    window.vm = vm;  // 使其在全局可用，方便调试
+
+    // 暴露方法到全局
+    window.toggleVerifyTable = function() {
+        $('#waitingModal').modal('show');
+        setTimeout(function (){
+            $('#waitingModal').modal('hide')
+        },3000)
+        setTimeout(vm.toggleVerifyTable, 3000);
+    }
+    window.tablesize = function() {
+        $("#updatetablesize").modal(); // 打开模态窗口
+
+        // 绑定更新按钮的点击事件
+        $("#update_table_button").off('click').on('click', function() {
+            swal({
+                title: "提交成功",
+                text: "设备的表大小已更新",
+                icon: "success",
+                button: false, // 修改此处以确保显示"OK"按钮
+                timer: 2000
+            });
+            $("#updatetablesize").modal('hide');  // 关闭模态窗口
+        });
+    };
+</script>
+
+<script>
+    $(document).ready(function () {
+        $(window).paroller();
+        
+        let currentPath = ''; // 保存当前生成的路径
+        
+        // 在文件开头定义一个变量来存储路径数据
+        let allPathsData = null;  // 用于存储所有路径数据
+        
+        // 添加一个变量来存储定时器ID
+        let dynamicGenerationTimer = null;
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderGeneratedPaths(paths, priorityRouter) {
+            const panel = $("#generated-paths-panel");
+            const list = $("#generated-paths-list");
+            const meta = $("#generated-paths-meta");
+
+            if (!Array.isArray(paths) || paths.length === 0) {
+                panel.hide();
+                list.empty();
+                meta.text("");
+                return;
+            }
+
+            const itemsHtml = paths.map(path => {
+                const pair = `${path.sender} -> ${path.receiver}`;
+                const route = path.visual_path || [
+                    path.sender,
+                    ...(path.path_numbers || []).map(num => `S${num}`),
+                    path.receiver
+                ].join(' -> ');
+
+                return `
+                    <li>
+                        <span class="generated-path-pair">${escapeHtml(pair)}</span>
+                        <span class="generated-path-value">${escapeHtml(route)}</span>
+                    </li>
+                `;
+            }).join('');
+
+            list.html(itemsHtml);
+            meta.text(priorityRouter ? `共 ${paths.length} 条，优先经过 ${priorityRouter}` : `共 ${paths.length} 条`);
+            panel.show();
+        }
+
+        $("#clear-generated-paths").click(function() {
+            $("#generated-paths-panel").hide();
+            $("#generated-paths-list").empty();
+            $("#generated-paths-meta").text("");
+        });
+        
+        // 修改 generate_all_paths 按钮的处理代码
+        $("#generate_all_paths").click(function() {
+            // 获取优先级路由器选择
+            const priorityRouter = $("#priority_router").val();
+            
+            // 显示加载动画
+            $("#page-wrapper").busyLoad("show", {
+                text: priorityRouter ? 
+                      `正在生成经过 ${priorityRouter} 的所有路径...` : 
+                      "正在生成所有路径...",
+                animation: "fade",
+                background: "rgba(0, 0, 0, 0.86)",
+                spinner: "cube-grid"
+            });
+            
+            // 发送请求生成所有随机路径，包含优先级路由器参数
+            $.ajax({
+                url: '/controller/random_all_paths',
+                method: 'GET',
+                data: {
+                    priority_router: priorityRouter  // 新增参数
+                },
+                success: function(response) {
+                    console.log('所有随机路径生成响应:', response);
+                    if (response.data.data.success) {
+                        // 保存路径数据供后续使用
+                        allPathsData = response.data.data.data;
+                        
+                        // 构建显示文本
+                        let pathText = allPathsData.map(path => {
+                            let displayText = `${path.sender} -> ${path.receiver}: ${path.visual_path}`;
+                            // 如果使用了优先路由器，在显示中标注
+                            if (priorityRouter) {
+                                displayText += ` (经过 ${priorityRouter})`;
+                            }
+                            return displayText;
+                        }).join('\n');
+                        
+                        // 修改保存路径的方式
+                        currentPath = allPathsData.map(path => {
+                            return [path.sender, ...path.path_numbers.map(num => 'S' + num), path.receiver].join(',');
+                        }).join(';');
+
+                        console.log('生成的完整路径:', currentPath);
+                        renderGeneratedPaths(allPathsData, priorityRouter);
+                        $("#show_topo").prop('disabled', false);
+                        
+                        // 显示生成的路径
+                        if (dynamicGenerationTimer) {
+                            // 如果是动态生成模式，显示路径后自动确认
+                            swal({
+                                title: "生成的所有路径",
+                                text: pathText,
+                                type: "success",
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
+                            
+                            // 自动处理所有路径
+                            let allRouteTables = [];
+                            allPathsData.forEach(pathInfo => {
+                                $.ajax({
+                                    url: '/controller/convert_path',
+                                    method: 'GET',
+                                    data: {
+                                        sender: pathInfo.sender,
+                                        receiver: pathInfo.receiver,
+                                        path: pathInfo.path_numbers.join(' ')
+                                    },
+                                    success: function(routeResponse) {
+                                        if (routeResponse.data.success) {
+                                            allRouteTables = allRouteTables.concat(routeResponse.data.data);
+                                            vm.updateRouteTables(allRouteTables, true);
+                                            
+                                            // 发送路由表到数据平面
+                                            $.ajax({
+                                                url: '/controller/proxy/route_table',
+                                                method: 'POST',
+                                                contentType: 'application/json',
+                                                data: JSON.stringify({
+                                                    routeTable: allRouteTables,
+                                                    broadcast: true
+                                                }),
+                                                success: function(response) {
+                                                    console.log('路由表发送成功:', response);
+                                                    // 可以添加成功提示
+                                                    swal({
+                                                        title: "成功",
+                                                        text: "路由表已更新",
+                                                        type: "success",
+                                                        timer: 2000
+                                                    });
+                                                },
+                                                error: function(xhr, status, error) {
+                                                    console.error('路由表发送失败:', error);
+                                                    swal({
+                                                        title: "错误",
+                                                        text: "路由表发送失败",
+                                                        type: "error"
+                                                    });
+                                                }
+                                            });
+                                        }
+                                    }
+                                });
+                            });
+                        } else {
+                            // 如果是手动模式，保持原有的确认对话框
+                            swal({
+                                title: "生成的所有路径",
+                                text: pathText,
+                                type: "success",
+                                showCancelButton: true,
+                                confirmButtonText: "使用这些路径",
+                                cancelButtonText: "取消"
+                            }, function(isConfirm) {
+                                if (isConfirm) {
+                                    let allRouteTables = [];
+                                    allPathsData.forEach(pathInfo => {
+                                        $.ajax({
+                                            url: '/controller/convert_path',
+                                            method: 'GET',
+                                            data: {
+                                                sender: pathInfo.sender,
+                                                receiver: pathInfo.receiver,
+                                                path: pathInfo.path_numbers.join(' ')
+                                            },
+                                            success: function(routeResponse) {
+                                                if (routeResponse.data.success) {
+                                                    allRouteTables = allRouteTables.concat(routeResponse.data.data);
+                                                    vm.updateRouteTables(allRouteTables, true);
+                                                    
+                                                    // 发送路由表到数据平面
+                                                    $.ajax({
+                                                        url: '/controller/proxy/route_table',
+                                                        method: 'POST',
+                                                        contentType: 'application/json',
+                                                        data: JSON.stringify({
+                                                            routeTable: allRouteTables,
+                                                            broadcast: true
+                                                        }),
+                                                        success: function(response) {
+                                                            console.log('路由表发送成功:', response);
+                                                            // 可以添加成功提示
+                                                            swal({
+                                                                title: "成功",
+                                                                text: "路由表已更新",
+                                                                type: "success",
+                                                                timer: 2000
+                                                            });
+                                                        },
+                                                        error: function(xhr, status, error) {
+                                                            console.error('路由表发送失败:', error);
+                                                            swal({
+                                                                title: "错误",
+                                                                text: "路由表发送失败",
+                                                                type: "error"
+                                                            });
+                                                        }
+                                                    });
+                                                }
+                                            }
+                                        });
+                                    });
+                                }
+                            });
+                        }
+                    } else {
+                        $("#show_topo").prop('disabled', true);
+                        swal({
+                            title: "错误",
+                            text: response.data.data.message,    // 修改这里
+                            type: "error"
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('AJAX错误:', error);
+                    $("#show_topo").prop('disabled', true);
+                    swal({
+                        title: "错误",
+                        text: "请求失败，请检查网络连接",
+                        type: "error"
+                    });
+                },
+                complete: function() {
+                    // 隐藏加载动画
+                    $("#page-wrapper").busyLoad("hide");
+                }
+            });
+        });
+
+        // 修改分段路由按钮的点击事件
+        $("#show_topo").click(function() {
+            if (currentPath && allPathsData) {
+                console.log("currentPath:", currentPath);
+                console.log("allPathsData:", allPathsData);
+                
+                // 构建选项列表
+                const options = allPathsData.map((path, index) =>
+                    `<option value="${index}">${index + 1}. ${path.sender} -> ${path.receiver}: ${path.visual_path}</option>`
+                ).join('');
+                
+                // 使用 sweetalert2 显示带下拉框的对话框
+                Swal.fire({
+                    title: '选择要显示的路径',
+                    html: `<select id="path-select" class="form-control">${options}</select>`,
+                    showCancelButton: true,
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    didOpen: (modalElement) => {
+                        const select = modalElement.querySelector('#path-select');
+                        if (select) {
+                            select.selectedIndex = 0;
+                        }
+                    },
+                    preConfirm: () => {
+                        const select = Swal.getPopup().querySelector('#path-select');
+                        if (!select) {
+                            Swal.showValidationMessage('无法找到选择框元素');
+                            return false;
+                        }
+                        
+                        const selectedIndex = parseInt(select.value);
+                        if (isNaN(selectedIndex) || selectedIndex < 0 || selectedIndex >= allPathsData.length) {
+                            Swal.showValidationMessage('请选择一条有效的路径');
+                            return false;
+                        }
+                        
+                        return selectedIndex;
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed && result.value !== false) {
+                        const selectedIndex = result.value;
+                        const selectedPathData = allPathsData[selectedIndex];
+                        
+                        // 构建单条路径字符串，格式为: A,S1,S2,B
+                        const pathString = [
+                            selectedPathData.sender,
+                            ...selectedPathData.path_numbers.map(num => 'S' + num),
+                            selectedPathData.receiver
+                        ].join(',');
+                        
+                        console.log('构建的路径字符串:', pathString);
+                        
+                        // 跳转到拓扑页面，传递单条路径
+                        window.location.href = `/topo_index?path=${encodeURIComponent(pathString)}`;
+                    }
+                });
+            } else {
+                Swal.fire({
+                    title: '错误',
+                    text: '请先生成并使用路径！',
+                    icon: 'error',
+                    timer: 2000
+                });
+            }
+        });
+
+        // 处理确认按钮点击
+        $('#confirm-path').click(function() {
+            const selectedIndex = $('#path-select').val();
+            const selectedPath = [
+                allPathsData[selectedIndex].sender,
+                ...allPathsData[selectedIndex].path_numbers.map(num => 'S' + num),
+                allPathsData[selectedIndex].receiver
+            ].join(',');
+            
+            console.log('选择的路径:', selectedPath);
+            $('#pathSelectModal').modal('hide');
+            window.location.href = `/topo_index?path=${encodeURIComponent(selectedPath)}`;
+        });
+
+        // 修改show_route_table按钮的点击事件处理
+        $("#show_route_table").click(function() {
+            const sender = $("#sender").val();
+            const receiver = $("#receiver").val();
+            const path = $("#path").val();
+            
+            if (!sender || !receiver || !path) {
+                swal({
+                    title: "错误",
+                    text: "请填写所有必需的字段！",
+                    type: "error",
+                    timer: 2000
+                });
+                return;
+            }
+            
+            $("#page-wrapper").busyLoad("show", {
+                text: "正在配置SRv6路由...",
+                animation: "fade",
+                background: "rgba(0, 0, 0, 0.86)",
+                spinner: "cube-grid"
+            });
+            
+            // 用于存储所有路由表数据
+            let allSrv6RouteData = [];
+            
+            $.ajax({
+                url: '/controller/srv6_convert_path',
+                method: 'GET',
+                data: {
+                    sender: sender,
+                    receiver: receiver,
+                    path: path
+                },
+                success: function(response) {
+                    console.log('获取SRv6操作列表响应:', response);
+                    
+                    if (response && response.code === 200 && response.data) {
+                        let operationData = response.data;
+                        
+                        // 确保operationData是数组
+                        if (!Array.isArray(operationData)) {
+                            operationData = [operationData];
+                        }
+                        
+                        // 保存正向路由数据
+                        allSrv6RouteData = {
+                            success: true,
+                            data: operationData
+                        };
+                        
+                        // 执行正向SRv6操作后，立即执行反向SRv6操作
+                        $.ajax({
+                            url: '/controller/reverse_srv6_convert_path',
+                            method: 'GET',
+                            data: {
+                                sender: sender,
+                                receiver: receiver,
+                                path: path
+                            },
+                            success: function(reverseResponse) {
+                                console.log('获取反向SRv6操作列表响应:', reverseResponse);
+                                
+                                if (reverseResponse && reverseResponse.code === 200 && reverseResponse.data) {
+                                    let reverseOperationData = reverseResponse.data;
+                                    
+                                    // 确保reverseOperationData是数组
+                                    if (!Array.isArray(reverseOperationData)) {
+                                        reverseOperationData = [reverseOperationData];
+                                    }
+                                    
+                                    // 合并正向和反向路由数据
+                                    allSrv6RouteData = {
+                                        success: true,
+                                        data: [...allSrv6RouteData.data, ...reverseOperationData]
+                                    };
+                                    
+                                    // 预处理数据适配Vue组件显示
+                                    const routeTableData = processDataForDisplay(allSrv6RouteData);
+                                    
+                                    // 更新Vue组件中的路由表数据
+                                    vm.updateRouteTables(routeTableData, false);
+                                    
+                                    // 执行所有SRv6操作（包括正向和反向）
+                                    $.ajax({
+                                        url: '/controller/proxy_srv6_operations',
+                                        method: 'POST',
+                                        contentType: 'application/json',
+                                        data: JSON.stringify({
+                                            data: [...operationData, ...reverseOperationData]
+                                        }),
+                                        success: function(execResponse) {
+                                            console.log('SRv6操作执行响应:', execResponse);
+                                            if (execResponse.code === 200) {
+                                                let successMessage = "SRv6路由配置完成（包括反向路径）\n";
+                                                if (execResponse.data && execResponse.data.results) {
+                                                    const results = execResponse.data.results;
+                                                    const successCount = results.filter(r => r.success).length;
+                                                    successMessage += `成功执行 ${successCount}/${results.length} 个操作`;
+                                                }
+                                                
+                                                // 使用 sweetalert2 显示成功消息
+                                                Swal.fire({
+                                                    title: "成功",
+                                                    text: successMessage,
+                                                    icon: "success",
+                                                    confirmButtonText: "确定"
+                                                });
+                                            } else {
+                                                swal({
+                                                    title: "错误",
+                                                    text: execResponse.message || "SRv6路由配置失败",
+                                                    type: "error"
+                                                });
+                                            }
+                                        },
+                                        error: function(xhr, status, error) {
+                                            console.error('执行SRv6操作失败:', error);
+                                            swal({
+                                                title: "错误",
+                                                text: "执行SRv6操作失败: " + (error || "未知错误"),
+                                                type: "error"
+                                            });
+                                        }
+                                    });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                console.error('获取反向SRv6操作列表失败:', error);
+                                swal({
+                                    title: "错误",
+                                    text: "获取反向SRv6操作列表失败: " + (error || "未知错误"),
+                                    type: "error"
+                                });
+                            }
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('获取SRv6操作列表失败:', error);
+                    swal({
+                        title: "错误",
+                        text: "获取SRv6操作列表失败: " + (error || "未知错误"),
+                        type: "error"
+                    });
+                },
+                complete: function() {
+                    $("#page-wrapper").busyLoad("hide");
+                }
+            });
+        });
+
+        // 随机生成路径按钮点击事件
+        $("#generate_random_path").click(function() {
+            const sender = $("#sender").val();
+            const receiver = $("#receiver").val();
+            
+            // 验证发送端和接收端是否选择
+            if (!sender || !receiver) {
+                swal({
+                    title: "错误",
+                    text: "请填写所有必需的字段！",
+                    type: "error",
+                    timer: 2000
+                });
+                return;
+            }
+            
+            // 显示加载动画
+            $("#page-wrapper").busyLoad("show", {
+                text: "正在生成路径...",
+                animation: "fade",
+                background: "rgba(0, 0, 0, 0.86)",
+                spinner: "cube-grid"
+            });
+            
+            // 发送请求生成随机路径
+            $.ajax({
+                url: '/controller/random_path',
+                method: 'GET',
+                data: {
+                    sender: sender,
+                    receiver: receiver
+                },
+                success: function(response) {
+                    console.log('随机路径生成响应:', response);
+                    if (response.data.success) {
+                        // 保存路径信息并启用显示拓扑按钮
+                        currentPath = [
+                            sender,
+                            ...response.data.data.path_numbers.map(num => 'S' + num),
+                            receiver
+                        ].join(',');
+                        $("#show_topo").prop('disabled', false);
+                        // 显示生成的路径
+                        swal({
+                            title: "生成的路径",
+                            text: response.data.data.visual_path,
+                            type: "success", 
+                            showCancelButton: true,
+                            confirmButtonText: "使用此路径",
+                            cancelButtonText: "取消"
+                        }, function(isConfirm) {
+                            console.log('用户选择:', isConfirm ? '使用路径' : '取消'); // 调试日志
+                            if (isConfirm) {
+                                // 将路径填入输入框
+                                $("#path").val(response.data.data.path_numbers.join(' '));
+                                // 触发显示路由表按钮的点击事件
+                                $("#show_route_table").click();
+                            }
+                        });
+                    } else {
+                        $("#show_topo").prop('disabled', true); // 禁用显示拓扑按钮
+                        console.error('生成路径失败:', response.data.message); // 调试日志
+                        swal({
+                            title: "错误",
+                            text: response.data.message,
+                            type: "error"
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('AJAX错误:', error); // 调试日志
+                    console.error('状态:', status); // 调试日志
+                    console.error('响应:', xhr.responseText); // 调试日志
+                    $("#show_topo").prop('disabled', true); // 禁用显示拓扑按钮
+                    swal({
+                        title: "错误", 
+                        text: "请求失败，请检查网络连接",
+                        type: "error"
+                    });
+                },
+                complete: function() {
+                    console.log('请求完成'); // 调试日志
+                    // 隐藏加载动画
+                    $("#page-wrapper").busyLoad("hide");
+                }
+            });
+        });
+
+        // 添加动态生成按钮的点击事件处理
+        $("#dynamic_generate_paths").click(function() {
+            const $button = $(this);
+            
+            if (!dynamicGenerationTimer) {
+                // 获取用户设置的频率（秒）
+                const frequency = parseInt($("#dynamic_frequency").val()) || 10;
+                // 确保频率在合理范围内
+                const validFrequency = Math.min(Math.max(frequency, 1), 60);
+                
+                // 如果用户输入的不是有效值，更新输入框
+                if (frequency !== validFrequency) {
+                    $("#dynamic_frequency").val(validFrequency);
+                }
+                
+                // 转换为毫秒
+                const intervalMs = validFrequency * 1000;
+                
+                // 开始动态生成
+                $button.addClass('btn-danger').removeClass('btn-info');
+                $button.find('.btn-label i').addClass('fa-spin');
+                $button.find('span:not(.btn-label)').text('停止动态生成');
+                
+                // 禁用频率输入框
+                $("#dynamic_frequency").prop('disabled', true);
+                
+                // 立即执行一次
+                $("#generate_all_paths").click();
+                
+                // 设置定时器，使用用户设置的频率
+                dynamicGenerationTimer = setInterval(function() {
+                    $("#generate_all_paths").click();
+                }, intervalMs);
+                
+                // 显示提示消息
+                swal({
+                    title: "动态生成已启动",
+                    text: `系统将每${validFrequency}秒自动生成新的随机路径`,
+                    type: "success",
+                    timer: 2000
+                });
+            } else {
+                // 停止动态生成
+                clearInterval(dynamicGenerationTimer);
+                dynamicGenerationTimer = null;
+                
+                $button.addClass('btn-info').removeClass('btn-danger');
+                $button.find('.btn-label i').removeClass('fa-spin');
+                $button.find('span:not(.btn-label)').text('动态生成');
+                
+                // 启用频率输入框
+                $("#dynamic_frequency").prop('disabled', false);
+                
+                // 显示提示消息
+                swal({
+                    title: "动态生成已停止",
+                    text: "已停止自动生成随机路径",
+                    type: "info",
+                    timer: 2000
+                });
+            }
+        });
+
+        // 在页面卸载时清除定时器
+        $(window).on('unload', function() {
+            if (dynamicGenerationTimer) {
+                clearInterval(dynamicGenerationTimer);
+            }
+        });
+
+        $("#LeftSlidebar").load("{% static '/html/LeftSlidebarAdmin.html' %}", function () {
+            <!-- Menu Plugin JavaScript -->
+            $.getScript("{% static '/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.js' %}", function () {
+                <!-- Custom Theme JavaScript -->
+                $.getScript("{% static '/js/custom.min.js' %}");
+            });//<!-- Menu Plugin JavaScript -->
+        });
+
+        $("#TopNavigation").load("/static/html/TopNavigationStudent.html", function () {
+        });
+
+        // 刷新当前页面
+        $("#refresh_devices").click(function() {
+            location.reload();
+        });
+
+        // 新增设备节点
+        $("#new_device").click(function () {
+            $("#insert_ip_address").val("")
+            $("#insert_device_name").val("")
+            $("#insert_device_about").val("")
+
+            $("#insertdevicemodal").modal()  // 这里有bug, 打开会导致其他按钮失效
+        });
+
+        // 新增设备节点 --- 不确定先模拟(后续功能需要更换成接口)
+        $("#insert_device_button").click(function () {
+            var ipAddress = document.getElementById("insert_ip_address").value;
+            var deviceName = document.getElementById("insert_device_name").value;
+            var deviceAbout = document.getElementById("insert_device_about").value;
+
+            var ipRegex = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?:\/[0-9]{1,2})?$/;
+            if (!ipRegex.test(ipAddress)) {
+                alert("请输入有效的IP地址，例如：10.1.1.1/24");
+                return false;
+            }
+            if (deviceName.length > 20) {
+                alert("设备名称不能超过20字");
+                return false;
+            }
+            if (deviceAbout.length > 50) {
+                alert("介绍不能超过50字");
+                return false;
+            }
+            // 使用静态
+            swal({
+                title: "提交成功",
+                text: "您的设备信息已更新",
+                icon: "success",
+                button: false, // 修改此处以确保显示"OK"按钮
+                timer: 2000
+            });
+            $("#insertdevicemodal").modal('hide');  // 关闭模态窗口
+        });
+
+        // 打开就加载所有设备列表
+        $("#page-wrapper").busyLoad("show", {
+            text: "加载中 ...",
+            animation: "fade",
+            background: "rgba(0, 0, 0, 0.86)",
+            spinner: "cube-grid"
+        });
+    });
+</script>
+
+<!-- Bootstrap Core JavaScript -->
+<script src=" {% static '/bootstrap/dist/js/bootstrap.min.js' %}"></script>
+<!--slimscroll JavaScript -->
+<script src="{% static '/js/jquery.slimscroll.js' %}"></script>
+<!--Wave Effects -->
+<script src="{% static '/js/waves.js' %}"></script>
+<!--Style Switcher -->
+<script src="{% static '/plugins/bower_components/styleswitcher/jQuery.style.switcher.js' %}"></script>
+<!-- Sweet-Alert  -->
+<script src="{% static '/plugins/bower_components/sweetalert/sweetalert.min.js' %}"></script>
+<script src="{% static '/plugins/bower_components/sweetalert/jquery.sweet-alert.custom.js' %}"></script>
+<!--遮罩插件-->
+<script src="/static/js/busy-load/dist/app.min.js"></script>
+<script src="/static/paroller/jquery.paroller.min.js"></script>
+
+<!-- 在 HTML 中添加模态框 -->
+<div class="modal fade" id="pathSelectModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">选择要显示的路径</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <select id="path-select" class="form-control">
+                    <!-- 选项将通过 JavaScript 动态添加 -->
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="confirm-path">确定</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const DATA_PLANE_HOST = "{{ DATA_PLANE_HOST }}";
+</script>
+
+<script>
+// 修改processDataForDisplay函数以适配实际数据结构
+function processDataForDisplay(srv6OperationData) {
+    console.log('开始处理SRv6操作数据，原始数据:', JSON.stringify(srv6OperationData));
+    const routeTableData = [];
+    
+    try {
+        // 确保有效的数据结构并提取数据数组
+        let operationsToProcess = [];
+        
+        // 处理不同的数据结构情况
+        if (srv6OperationData && typeof srv6OperationData === 'object') {
+            if (srv6OperationData.data && Array.isArray(srv6OperationData.data)) {
+                // 如果是 {success: true, data: [...]} 格式
+                operationsToProcess = srv6OperationData.data;
+            } else if (Array.isArray(srv6OperationData)) {
+                // 如果直接是数组
+                operationsToProcess = srv6OperationData;
+            }
+        }
+        
+        console.log('处理的操作数据:', operationsToProcess);
+        
+        // 如果没有有效数据，返回空数组
+        if (!operationsToProcess.length) {
+            console.warn('没有找到有效的操作数据');
+            return routeTableData;
+        }
+        
+        // 按设备分组的命令
+        const deviceOperations = new Map();
+        
+        // 遍历所有操作并按设备分组
+        operationsToProcess.forEach((operationItem, index) => {
+            console.log(`处理第${index+1}个操作:`, operationItem);
+            
+            // 验证操作数据的完整性
+            if (!operationItem || typeof operationItem !== 'object') {
+                console.warn('跳过无效操作:', operationItem);
+                return;
+            }
+            console.log('操作项数据数组:', operationItem.data);
+            // 直接访问属性
+            const deviceName = operationItem.data[1].deviceName;
+            const opType = operationItem.data[1].operation;
+            const command = operationItem.data[1].command;
+            
+            console.log('处理的设备信息:', {
+                deviceName,
+                opType,
+                command
+            });
+            
+            if (!deviceName || !command) {
+                console.warn('操作缺少必要字段:', operationItem);
+                return;
+            }
+            
+            // 规范化设备名称（移除'S'前缀）
+            const normalizedDeviceName = deviceName.replace(/^S/, '');
+            
+            // 只处理add操作
+            if (opType === 'add') {
+                if (!deviceOperations.has(normalizedDeviceName)) {
+                    deviceOperations.set(normalizedDeviceName, []);
+                }
+                deviceOperations.get(normalizedDeviceName).push(command);
+            }
+        });
+        
+        // 处理每个设备的命令
+        for (const [deviceName, commands] of deviceOperations) {
+            console.log(`处理设备 ${deviceName} 的命令:`, commands);
+            
+            commands.forEach(command => {
+                const routeEntry = parseRouteCommand(command, deviceName);
+                if (routeEntry) {
+                    routeTableData.push(routeEntry);
+                    console.log('成功添加路由条目:', routeEntry);
+                }
+            });
+        }
+        
+    } catch (error) {
+        console.error('处理SRv6操作数据时出错:', error);
+    }
+    
+    console.log('最终生成的路由表数据:', routeTableData);
+    return routeTableData;
+}
+
+// 改进parseRouteCommand函数
+function parseRouteCommand(command, deviceName) {
+    if (!command || typeof command !== 'string') {
+        console.warn('无效的命令:', command);
+        return null;
+    }
+    
+    console.log(`解析命令: ${command} (设备: ${deviceName})`);
+    
+    try {
+        // 只处理添加路由的命令
+        if (!command.includes('route add')) {
+            return null;
+        }
+        
+        // 提取IPv6地址和前缀
+        const targetMatch = command.match(/add\s+([a-fA-F0-9:]+(?:\/\d+)?)/);
+        const target = targetMatch ? targetMatch[1] : '未知目标';
+        
+        // 提取出接口
+        const devMatch = command.match(/dev\s+(\S+)/);
+        const outInterface = devMatch ? devMatch[1] : '未指定';
+        
+        // 提取SRv6段信息
+        const segsMatch = command.match(/segs\s+([^\s]+)/);
+        let segments = [];
+        let gateway = '直连';
+        
+        if (segsMatch && segsMatch[1]) {
+            segments = segsMatch[1].split(',').map(seg => seg.trim()).filter(Boolean);
+            if (segments.length > 0) {
+                gateway = segments[0];
+            }
+        }
+        
+        // 提取封装模式
+        const modeMatch = command.match(/mode\s+(\S+)/);
+        const mode = modeMatch ? modeMatch[1] : 'encap';
+        
+        // 生成描述
+        let description = `SRv6分段路由 (${mode}模式)`;
+        if (segments.length > 0) {
+            description += ` - 经过: ${segments.join(' -> ')}`;
+        }
+        
+        // 创建路由表条目
+        const entry = {
+            deviceName: `S${deviceName}`,
+            in_interface: '任意',
+            out_interface: outInterface,
+            source_network: ' ',
+            target: target,
+            gateway: gateway,
+            metric: '1024',
+            table: '主表',
+            description: description
+        };
+        
+        console.log('生成的路由条目:', entry);
+        return entry;
+        
+    } catch (error) {
+        console.error('解析命令时出错:', error, command);
+        return null;
+    }
+}
+</script>
+
+</body>
+</html>

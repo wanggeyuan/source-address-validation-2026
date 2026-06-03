@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">
+  <defs>
+    <style>
+      .china-outline { 
+        fill: rgba(230, 240, 255, 0.25); 
+        stroke: rgba(120, 160, 200, 0.4); 
+        stroke-width: 2; 
+      }
+      .province-line { 
+        fill: none;
+        stroke: rgba(150, 180, 220, 0.2); 
+        stroke-width: 1; 
+      }
+      .city-dot { 
+        fill: rgba(70, 130, 180, 0.6); 
+      }
+      .city-label { 
+        font-family: Arial, sans-serif; 
+        font-size: 10px; 
+        fill: rgba(70, 130, 180, 0.7); 
+      }
+    </style>
+  </defs>
+  
+  <!-- 中国地图轮廓（公鸡形状） -->
+  <path class="china-outline" d="
+    M 350,150 
+    L 380,120 L 420,110 L 460,105 L 500,108 L 540,115 L 580,125 L 620,140 L 660,160 L 700,185 L 740,215 L 780,250 L 810,290 L 830,330 L 840,370 L 845,410 L 840,450 L 830,490 L 815,525 L 795,555 L 770,580 L 740,600 L 705,615 L 665,625 L 620,630 L 575,630 L 530,625 L 485,615 L 445,600 L 410,580 L 380,555 L 355,525 L 335,490 L 320,450 L 310,410 L 305,370 L 310,330 L 320,290 L 335,250 L 350,215 L 365,180 
+    Z
+    
+    M 900,200
+    L 920,180 L 940,185 L 955,200 L 965,220 L 960,240 L 945,255 L 925,265 L 905,260 L 890,245 L 885,225 L 890,205
+    Z
+    
+    M 880,300
+    L 900,285 L 920,290 L 935,305 L 940,325 L 930,340 L 915,350 L 895,345 L 880,330 L 875,310
+    Z
+    
+    M 150,350
+    L 180,340 L 210,345 L 240,355 L 265,370 L 285,390 L 300,415 L 310,440 L 315,465 L 310,490 L 300,515 L 285,535 L 265,550 L 240,560 L 210,565 L 180,560 L 155,550 L 135,535 L 120,515 L 110,490 L 115,465 L 125,440 L 140,415 L 155,390 L 170,370
+    Z"/>
+  
+  <!-- 省份边界线 -->
+  <g class="province-lines">
+    <!-- 华北地区分界 -->
+    <path class="province-line" d="M 400,200 L 500,180 L 600,200"/>
+    <path class="province-line" d="M 450,250 L 550,230 L 650,250"/>
+    
+    <!-- 华东地区分界 -->
+    <path class="province-line" d="M 600,300 L 700,280 L 750,320"/>
+    <path class="province-line" d="M 580,400 L 680,380 L 720,420"/>
+    
+    <!-- 华南地区分界 -->
+    <path class="province-line" d="M 500,500 L 600,480 L 650,520"/>
+    <path class="province-line" d="M 450,550 L 550,530 L 600,570"/>
+    
+    <!-- 西南地区分界 -->
+    <path class="province-line" d="M 300,400 L 400,380 L 450,420"/>
+    <path class="province-line" d="M 250,450 L 350,430 L 400,470"/>
+    
+    <!-- 西北地区分界 -->
+    <path class="province-line" d="M 200,250 L 300,230 L 350,270"/>
+    <path class="province-line" d="M 150,300 L 250,280 L 300,320"/>
+    
+    <!-- 东北地区分界 -->
+    <path class="province-line" d="M 700,150 L 750,130 L 800,150"/>
+    <path class="province-line" d="M 720,200 L 770,180 L 820,200"/>
+  </g>
+  
+  <!-- 主要城市标记 -->
+  <g class="cities">
+    <!-- 北京 -->
+    <circle class="city-dot" cx="580" cy="220" r="3"/>
+    <text class="city-label" x="588" y="225">北京</text>
+    
+    <!-- 上海 -->
+    <circle class="city-dot" cx="720" cy="400" r="2"/>
+    <text class="city-label" x="728" y="405">上海</text>
+    
+    <!-- 广州 -->
+    <circle class="city-dot" cx="580" cy="550" r="2"/>
+    <text class="city-label" x="588" y="555">广州</text>
+    
+    <!-- 深圳 -->
+    <circle class="city-dot" cx="600" cy="570" r="1.5"/>
+    <text class="city-label" x="608" y="575">深圳</text>
+    
+    <!-- 杭州 -->
+    <circle class="city-dot" cx="700" cy="380" r="1.5"/>
+    <text class="city-label" x="708" y="385">杭州</text>
+    
+    <!-- 西安 -->
+    <circle class="city-dot" cx="420" cy="350" r="2"/>
+    <text class="city-label" x="428" y="355">西安</text>
+    
+    <!-- 成都 -->
+    <circle class="city-dot" cx="350" cy="420" r="2"/>
+    <text class="city-label" x="358" y="425">成都</text>
+    
+    <!-- 武汉 -->
+    <circle class="city-dot" cx="550" cy="400" r="1.5"/>
+    <text class="city-label" x="558" y="405">武汉</text>
+    
+    <!-- 沈阳 -->
+    <circle class="city-dot" cx="750" cy="180" r="1.5"/>
+    <text class="city-label" x="758" y="185">沈阳</text>
+    
+    <!-- 青岛 -->
+    <circle class="city-dot" cx="650" cy="320" r="1.5"/>
+    <text class="city-label" x="658" y="325">青岛</text>
+    
+    <!-- 天津 -->
+    <circle class="city-dot" cx="600" cy="240" r="1.5"/>
+    <text class="city-label" x="608" y="245">天津</text>
+    
+    <!-- 重庆 -->
+    <circle class="city-dot" cx="400" cy="450" r="1.5"/>
+    <text class="city-label" x="408" y="455">重庆</text>
+    
+    <!-- 昆明 -->
+    <circle class="city-dot" cx="320" cy="520" r="1.5"/>
+    <text class="city-label" x="328" y="525">昆明</text>
+    
+    <!-- 乌鲁木齐 -->
+    <circle class="city-dot" cx="200" cy="280" r="1.5"/>
+    <text class="city-label" x="208" y="285">乌鲁木齐</text>
+    
+    <!-- 拉萨 -->
+    <circle class="city-dot" cx="250" cy="480" r="1.5"/>
+    <text class="city-label" x="258" y="485">拉萨</text>
+    
+    <!-- 哈尔滨 -->
+    <circle class="city-dot" cx="780" cy="140" r="1.5"/>
+    <text class="city-label" x="788" y="145">哈尔滨</text>
+  </g>
+  
+  <!-- 装饰性网格线（非常淡） -->
+  <g opacity="0.05">
+    <!-- 纬度线 -->
+    <line x1="50" y1="150" x2="950" y2="150" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    <line x1="50" y1="250" x2="950" y2="250" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    <line x1="50" y1="350" x2="950" y2="350" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    <line x1="50" y1="450" x2="950" y2="450" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    <line x1="50" y1="550" x2="950" y2="550" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    <line x1="50" y1="650" x2="950" y2="650" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    
+    <!-- 经度线 -->
+    <line x1="200" y1="50" x2="200" y2="750" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    <line x1="300" y1="50" x2="300" y2="750" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    <line x1="400" y1="50" x2="400" y2="750" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    <line x1="500" y1="50" x2="500" y2="750" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    <line x1="600" y1="50" x2="600" y2="750" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    <line x1="700" y1="50" x2="700" y2="750" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+    <line x1="800" y1="50" x2="800" y2="750" stroke="rgba(100,150,200,0.5)" stroke-width="0.5"/>
+  </g>
+</svg>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/plugins/images/favicon.png">
+    <title>管理员首页</title>
+    <!-- Bootstrap Core CSS -->
+    <link href="/static/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Menu CSS -->
+    <link href="/static/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.css" rel="stylesheet">
+    <!-- animation CSS -->
+    <link href="/static/css/animate.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="/static/css/style.css" rel="stylesheet">
+    <!-- color CSS -->
+    <link href="/static/css/colors/default.css" id="theme" rel="stylesheet">
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+</head>
+
+<body class="fix-header">
+<!-- ============================================================== -->
+<!-- Preloader -->
+<!-- ============================================================== -->
+<div class="preloader">
+    <svg class="circular" viewBox="25 25 50 50">
+        <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" />
+    </svg>
+</div>
+<!-- ============================================================== -->
+<!-- Wrapper -->
+<!-- ============================================================== -->
+<div id="wrapper">
+    <!-- ============================================================== -->
+    <!-- Topbar header - style you can find in pages.scss -->
+    <!-- ============================================================== -->
+    <div id="TopNavigation"></div>
+    <!-- End Top Navigation -->
+    <!-- ============================================================== -->
+    <!-- Left Sidebar - style you can find in sidebar.scss  -->
+    <!-- ============================================================== -->
+    <div id="LeftSlidebar"></div>
+    <!-- ============================================================== -->
+    <!-- End Left Sidebar -->
+    <!-- ============================================================== -->
+
+    <!-- ============================================================== -->
+    <!-- Page Content -->
+    <!-- ============================================================== -->
+    <div id="page-wrapper" style="padding-bottom: 0">
+        <div class="container-fluid" >
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">数据面拓扑展示</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12">
+                    <button class="btn btn-success waves-effect waves-light" type="button" id="new_lab">
+                        <span class="btn-label">
+                            <i class="fa fa-refresh"></i>
+                        </span>加载拓扑
+                    </button>
+                    <a href="/route_table/" class="btn btn-warning waves-effect waves-light" type="button">
+                        <span class="btn-label">
+                            <i class="fa fa-table"></i>
+                        </span>显示路由表
+                    </a>
+                    <button class="right-side-toggle waves-effect waves-light btn-info btn-circle pull-right m-l-20">
+                        <i class="ti-settings text-white"></i>
+                    </button>
+                </div>
+            </div>
+           <div id="mynetwork"></div>
+           <script>
+               // 获取URL参数
+               const urlParams = new URLSearchParams(window.location.search);
+               const pathParam = urlParams.get('path');
+               
+               // 如果有路径参数，传递给topo2.html
+               if (pathParam) {
+                   localStorage.setItem('highlightPath', pathParam);
+               }
+           </script>
+           <iframe src="/static/html/topo2.html" style="width: 100%; height: 100vh; border: none;"></iframe>
+
+            <!-- ============================================================== -->
+            <!-- Right sidebar -->
+            <!-- ============================================================== -->
+            <!-- .right-sidebar -->
+            <div class="right-sidebar">
+                <div class="slimscrollright">
+                    <div class="rpanel-title">更换主题和颜色<span><i class="ti-close right-side-toggle"></i></span> </div>
+                    <div class="r-panel-body">
+                        <ul id="themecolors" class="m-t-20">
+                            <li><b>浅色</b></li>
+                            <li><a href="javascript:void(0)" data-theme="default" class="default-theme">1</a></li>
+                            <li><a href="javascript:void(0)" data-theme="green" class="green-theme">2</a></li>
+                            <li><a href="javascript:void(0)" data-theme="gray" class="yellow-theme">3</a></li>
+                            <li><a href="javascript:void(0)" data-theme="blue" class="blue-theme">4</a></li>
+                            <li><a href="javascript:void(0)" data-theme="purple" class="purple-theme">5</a></li>
+                            <li><a href="javascript:void(0)" data-theme="megna" class="megna-theme">6</a></li>
+                            <li><b>深色</b></li>
+                            <br/>
+                            <li><a href="javascript:void(0)" data-theme="default-dark" class="default-dark-theme">7</a></li>
+                            <li><a href="javascript:void(0)" data-theme="green-dark" class="green-dark-theme">8</a></li>
+                            <li><a href="javascript:void(0)" data-theme="gray-dark" class="yellow-dark-theme">9</a></li>
+                            <li><a href="javascript:void(0)" data-theme="blue-dark" class="blue-dark-theme">10</a></li>
+                            <li><a href="javascript:void(0)" data-theme="purple-dark" class="purple-dark-theme">11</a></li>
+                            <li><a href="javascript:void(0)" data-theme="megna-dark" class="megna-dark-theme working">12</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- ============================================================== -->
+            <!-- End Right sidebar -->
+            <!-- ============================================================== -->
+        </div>
+        <!-- /.container-fluid -->
+
+    </div>
+    <!-- ============================================================== -->
+    <!-- End Page Content -->
+    <!-- ============================================================== -->
+</div>
+<!-- /#wrapper -->
+<!-- topo JS -->
+<script src="https://unpkg.com/vue@3"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="https://unpkg.com/element-plus"></script>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<style>
+    #network {
+        border: none !important;
+    }
+    #network canvas {
+        background-color: white;
+    }
+</style>
+<!-- jQuery -->
+<script src="/static/plugins/bower_components/jquery/dist/jquery.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // 初始加载
+        loadTopo();
+
+        // 点击刷新按钮时
+        $("#new_lab").click(function () {
+            loadTopo();
+        });
+
+        function loadTopo() {
+            // 添加时间戳防止缓存
+            $("#topo").load("/static/html/topo2.html?" + new Date().getTime(), function () {
+                console.log("Topo loaded at: " + new Date().toISOString());
+            });
+        }
+
+        $("#LeftSlidebar").load("/static/html/LeftSlidebarAdmin.html", function () {
+            $.getScript("/static/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.js",function () {
+                $.getScript("/static/js/custom.min.js");
+            });
+        });
+        
+        $("#TopNavigation").load("/static/html/TopNavigationStudent.html" , function () {});
+    });
+</script>
+<!-- Bootstrap Core JavaScript -->
+<script src="/static/bootstrap/dist/js/bootstrap.min.js"></script>
+
+<!--slimscroll JavaScript -->
+<script src="/static/js/jquery.slimscroll.js"></script>
+<!--Wave Effects -->
+<script src="/static/js/waves.js"></script>
+<!--Style Switcher -->
+<script src="/static/plugins/bower_components/styleswitcher/jQuery.style.switcher.js"></script>
+<script src="/static/paroller/jquery.paroller.min.js"></script>
+</body>
+
+</html>
